@@ -81,7 +81,6 @@ import { LogoText } from '@shared/components/logo-text/logo-text';
         <h2 class="section-title">Components</h2>
         <div class="rows">
           <span class="label">Product Images Gallery</span>
-          <app-gallery />
 
           <span class="label">Order Confirmation Component</span>
 
@@ -115,9 +114,6 @@ import { LogoText } from '@shared/components/logo-text/logo-text';
           <span class="label">Edit Delivery Address</span>
 
           <app-delivery-address-form />
-
-          <span class="label">Product details</span>
-          <app-product-details />
 
           <span class="label">Navigation schematic</span>
           <span class="label">Chips + category-chip class</span>

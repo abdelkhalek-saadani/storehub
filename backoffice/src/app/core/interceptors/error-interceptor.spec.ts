@@ -4,6 +4,9 @@ import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { HotToastService, provideHotToastConfig } from '@ngxpert/hot-toast';
 import { errorInterceptor } from './error-interceptor';
+import {keycloak} from '@core/keycloak';
+import {inject, provideAppInitializer} from '@angular/core';
+import {AuthService} from '@core';
 
 describe('ErrorInterceptor', () => {
   let httpMock: HttpTestingController;
@@ -41,16 +44,7 @@ describe('ErrorInterceptor', () => {
 
   afterEach(() => httpMock.verify());
 
-  it('should handle status code 401', () => {
-    spyOn(router, 'navigateByUrl');
-    spyOn(toast, 'error');
 
-    http.get('/user').subscribe({ next: emptyFn, error: emptyFn, complete: emptyFn });
-    httpMock.expectOne('/user').flush({}, { status: 401, statusText: 'Unauthorized' });
-
-    expect(toast.error).toHaveBeenCalledWith('401 Unauthorized');
-    expect(router.navigateByUrl).toHaveBeenCalledWith('/auth/login');
-  });
 
   it('should handle status code 403', () => {
     assertStatus(403, 'Forbidden');

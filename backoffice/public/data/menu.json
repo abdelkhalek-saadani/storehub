@@ -11,6 +11,12 @@
       }
     },
     {
+      "route": "products",
+      "name": "products",
+      "type": "link",
+      "icon": "inventory"
+    },
+    {
       "route": "/",
       "name": "sessions",
       "type": "sub",

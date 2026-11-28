@@ -14,9 +14,9 @@ import {keycloak} from '@core/keycloak';
       @if (message()) {
         <div class="matero-error-message">{{ message() }}</div>
       }
-      @if (buttonType() == 'logout') {
+      @if (buttonType() === 'logout') {
         <div>
-          <a matButton="elevated" color="primary" (click)="logout()" >Logout</a>
+          <a tabindex="0" matButton="elevated" color="primary" (click)="logout()" (keydown)="logout()" >Logout</a>
         </div>
       } @else {
         <div>

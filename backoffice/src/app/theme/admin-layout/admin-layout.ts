@@ -32,8 +32,7 @@ const MONITOR_MEDIAQUERY = 'screen and (min-width: 960px)';
     Header,
     Topmenu,
     Sidebar,
-    SidebarNotice,
-    Customizer,
+    SidebarNotice
   ],
   host: {
     '[class.matero-content-width-fix]': 'contentWidthFix',

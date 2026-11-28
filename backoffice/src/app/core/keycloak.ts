@@ -1,12 +1,13 @@
 import Keycloak from 'keycloak-js';
 
-export const keycloak = new Keycloak({
-  url: 'http://auth-server:8088',
-  realm: 'storehub',
-  clientId: 'admin-backoffice',
-});
+export let keycloak: Keycloak;
 
-export function initKeycloak() {
+export function initKeycloak(kcUrl: string) {
+  keycloak = new Keycloak({
+    url: kcUrl,
+    realm: 'storehub',
+    clientId: 'admin-backoffice',
+  });
   return keycloak.init({
     onLoad: 'check-sso',
     silentCheckSsoRedirectUri: location.origin + '/silent-check-sso.html',

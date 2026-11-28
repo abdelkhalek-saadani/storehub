@@ -40,12 +40,14 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/swagger-ui/**","/v3/api-docs/**").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/products").hasRole("STORE_OWNER")
+                        .requestMatchers("/api/admin/**").hasRole("STORE_OWNER")
                         .requestMatchers("/actuator/**").permitAll()
                         .requestMatchers(HttpMethod.GET,
                                 "/api/delivery-slots/check-days",
                                 "/api/delivery-slots/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "api/products/**").permitAll()
                         .requestMatchers("/api/admin/slot-configs").hasRole("STORE_OWNER")
+                        .requestMatchers(HttpMethod.GET, "/api/images/**").permitAll()
                         .requestMatchers(HttpMethod.POST,
                                 "/api/delivery-slots/reserve",
                                 "/api/delivery-slots/reservations/**").hasRole("SERVICE")

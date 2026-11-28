@@ -28,6 +28,8 @@ public class ProductEntity {
     @Column(nullable = false)
     private String name;
 
+    private String sku;
+
     private String imageUrl;
 
     private String description;

@@ -32,9 +32,6 @@ import { environment } from '@env/environment';
 import { formlyConfigFactory, PaginatorI18nService } from '@shared';
 import { routes } from './app.routes';
 
-import { LoginService } from '@core/authentication/login.service';
-import { FakeLoginService } from './fake-login.service';
-import {initKeycloak} from '@core/keycloak';
 
 export const appConfig: ApplicationConfig = {
   providers: [

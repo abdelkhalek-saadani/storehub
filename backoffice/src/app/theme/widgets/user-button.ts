@@ -51,9 +51,7 @@ export class UserButton {
   user = toSignal(this.auth.user());
 
   logout() {
-    this.auth.logout().subscribe(() => {
-      this.router.navigateByUrl('/auth/login');
-    });
+    this.auth.logout();
   }
 
   restore() {

@@ -3,7 +3,7 @@ import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { Component } from '@angular/core';
 import { TestBed, inject } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
-import { AuthService, TokenService, authGuard } from '@core/authentication';
+import { AuthService, authGuard } from '@core/authentication';
 import { LocalStorageService, MemoryStorageService } from '@shared/services/storage.service';
 
 @Component({
@@ -18,7 +18,6 @@ describe('authGuard function unit test', () => {
   const state: any = {};
   let router: Router;
   let authService: AuthService;
-  let tokenService: TokenService;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -36,7 +35,6 @@ describe('authGuard function unit test', () => {
     TestBed.createComponent(Dummy);
     router = TestBed.inject(Router);
     authService = TestBed.inject(AuthService);
-    tokenService = TestBed.inject(TokenService);
   });
 
   it('should be created', () => {
@@ -45,7 +43,6 @@ describe('authGuard function unit test', () => {
 
   it('should be authenticated', () => {
     inject([AuthService, Router], () => {
-      tokenService.set({ access_token: 'token', token_type: 'bearer' });
 
       expect(authGuard(route, state)).toBeTrue();
     });

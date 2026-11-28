@@ -1,19 +1,19 @@
 import {Injectable, inject} from '@angular/core';
 import {BehaviorSubject, catchError, from, iif, map, merge, of, share, switchMap, tap} from 'rxjs';
 import {User} from './interface';
-import {LoginService} from './login.service';
 import {initKeycloak, keycloak} from '@core/keycloak';
 import {Menu} from '@core/bootstrap';
 import {HttpClient} from '@angular/common/http';
+import {ConfigService} from '@core/ConfigService';
 
 @Injectable({providedIn: 'root'})
 export class AuthService {
-  private readonly loginService = inject(LoginService);
   private user$ = new BehaviorSubject<User>({});
   private http = inject(HttpClient);
+  private readonly configService = inject(ConfigService);
 
   async init() {
-    await initKeycloak();
+    await initKeycloak(this.configService.get().kcUrl);
     if (keycloak.authenticated) {
       const p = await keycloak.loadUserProfile();
       this.user$.next({
@@ -45,7 +45,7 @@ export class AuthService {
 
 
   logout() {
-    return from(keycloak.logout({redirectUri: location.origin})).pipe(map(() => true));
+    keycloak.logout({redirectUri: location.origin});
   }
 
 }

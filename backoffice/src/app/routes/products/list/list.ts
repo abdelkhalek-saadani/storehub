@@ -97,8 +97,10 @@ import {ProductCreateForm} from '../product-create-form';
         <tr mat-row *matRowDef="let row; columns: columns"></tr>
 
         <tr *matNoDataRow>
+          @if (!loading()) {
           <td class="empty" [attr.colspan]="columns.length">No products found</td>
-        </tr>
+          }
+            </tr>
       </table>
     </div>
 

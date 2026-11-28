@@ -7,7 +7,7 @@ import {Error404} from './routes/sessions/error-404';
 import {Error500} from './routes/sessions/error-500';
 
 export const routes: Routes = [
-  { path: 'dev', loadComponent: () => import('./dev/dev')},
+  {path: 'dev', loadComponent: () => import('./dev/dev')},
   {
     path: '',
     component: AdminLayout,
@@ -20,6 +20,11 @@ export const routes: Routes = [
       {
         path: 'products', loadChildren:
           () => import('./routes/products/products.routes').then(m => m.routes)
+      },
+      {
+        path: 'inventory',
+        loadComponent: () => import('./routes/inventory/inventory-list').then(m => m.InventoryList),
+        data: {title: 'Inventory'},
       },
     ],
   },

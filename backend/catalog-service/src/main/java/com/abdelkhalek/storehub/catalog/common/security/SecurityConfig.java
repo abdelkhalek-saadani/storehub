@@ -47,6 +47,7 @@ public class SecurityConfig {
                                 "/api/delivery-slots/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "api/products/**").permitAll()
                         .requestMatchers("/api/admin/slot-configs").hasRole("STORE_OWNER")
+                        .requestMatchers("/api/admin/**").hasRole("STORE_OWNER")
                         .requestMatchers(HttpMethod.GET, "/api/images/**").permitAll()
                         .requestMatchers(HttpMethod.POST,
                                 "/api/delivery-slots/reserve",

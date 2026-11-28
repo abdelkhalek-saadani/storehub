@@ -1,6 +1,7 @@
 package com.abdelkhalek.storehub.catalog.inventory.service;
 
 
+import com.abdelkhalek.storehub.catalog.inventory.dto.AddMovementRequest;
 import com.abdelkhalek.storehub.catalog.inventory.dto.ReservationItem;
 import com.abdelkhalek.storehub.catalog.inventory.entity.Reservation;
 import com.abdelkhalek.storehub.catalog.inventory.entity.StockEntity;
@@ -19,6 +20,9 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Lazy;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -29,6 +33,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.UUID;
+
+import jakarta.persistence.criteria.Predicate;
 
 @Slf4j
 @Service
@@ -46,6 +52,62 @@ public class StockService {
     @Autowired
     @Lazy
     private StockService self;
+
+    @Transactional(readOnly = true)
+    public Page<StockMovement> searchMovements(UUID storeId, UUID productId, MovementType type,
+                                               Instant from, Instant to, String q, Pageable pageable) {
+        Specification<StockMovement> spec = (root, query, cb) -> {
+            List<Predicate> p = new ArrayList<>();
+            p.add(cb.equal(root.get("storeId"), storeId));
+            if (productId != null) p.add(cb.equal(root.get("productId"), productId));
+            if (type != null) p.add(cb.equal(root.get("type"), type));
+            if (from != null) p.add(cb.greaterThanOrEqualTo(root.<Instant>get("createdAt"), from));
+            if (to != null) p.add(cb.lessThan(root.<Instant>get("createdAt"), to));
+            if (q != null && !q.isBlank()) {
+                p.add(cb.like(cb.lower(root.<String>get("note")), "%" + q.trim()
+                        .toLowerCase() + "%"));
+            }
+            return cb.and(p.toArray(Predicate[]::new));
+        };
+        return stockMovementRepository.findAll(spec, pageable);
+    }
+
+    /**
+     * Manual ledger entry. Same whole-method retry on optimistic lock as reserveForOrder.
+     */
+    public StockMovement addMovement(UUID storeId, AddMovementRequest req) {
+        int attempt = 0;
+        while (true) {
+            try {
+                return self.addMovementTx(storeId, req);
+            } catch (ObjectOptimisticLockingFailureException ex) {
+                if (++attempt >= MAX_RETRIES) throw ex;
+            }
+        }
+    }
+
+    @Transactional
+    public StockMovement addMovementTx(UUID storeId, AddMovementRequest req) {
+        StockEntity entity = stockRepository.findByStoreIdAndProductId(storeId, req.productId())
+                .orElseThrow(() -> new StockNotFoundException(req.productId()));
+
+        Stock stock = stockMapper.toDomain(entity);
+        int delta = req.quantityDelta();
+        switch (req.type()) {
+            case NEW_BATCH -> stock.receive(delta, req.expiryDate());
+            case ADJUSTMENT -> {
+                if (delta > 0) stock.adjustUp(delta);
+                else stock.adjustDown(-delta); // throws InsufficientStockException if short
+            }
+            default -> throw new IllegalArgumentException(
+                    "Movement type " + req.type() + " cannot be created manually");
+        }
+        stockMapper.applyTo(stock, entity);
+        stockRepository.save(entity);
+
+        return stockMovementRepository.save(new StockMovement(
+                storeId, req.productId(), req.type(), delta, null, req.note()));
+    }
 
     /**
      * Check the availability if a given list of items( productId, qty)

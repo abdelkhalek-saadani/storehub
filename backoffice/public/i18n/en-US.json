@@ -2,6 +2,7 @@
   "menu": {
     "dashboard": "Dashboard",
     "products": "Products",
+    "inventory": "Inventory",
     "design": "Design",
     "design.colors": "Color System",
     "design.icons": "Material Icons",

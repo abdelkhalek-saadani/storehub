@@ -14,6 +14,8 @@ import java.util.UUID;
 @Repository
 public interface StockRepository extends JpaRepository<StockEntity, UUID> {
 
+    List<StockEntity> findByStoreId(UUID storeId);
+
     Optional<StockEntity> findByStoreIdAndProductId(UUID storeId, UUID productId);
 
     // Row-level pessimistic lock, kept available for hot SKUs if optimistic

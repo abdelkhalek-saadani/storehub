@@ -26,6 +26,11 @@ export const routes: Routes = [
         loadComponent: () => import('./routes/inventory/inventory-list').then(m => m.InventoryList),
         data: {title: 'Inventory'},
       },
+      {
+        path: 'stock',
+        loadComponent: () => import('./routes/stock/stock-list').then(m => m.StockList),
+        data: { title: 'Stock' },
+      },
     ],
   },
   {

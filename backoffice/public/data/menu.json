@@ -17,6 +17,7 @@
       "icon": "inventory"
     },
     { "route": "inventory", "name": "inventory", "type": "link", "icon": "swap_vert" },
+    { "route": "stock", "name": "stock", "type": "link", "icon": "inventory" },
     {
       "route": "/",
       "name": "sessions",

@@ -45,7 +45,12 @@ public class StockEntity {
     @Version
     private long version;
 
+    @Builder.Default
+    @Column
+    private int reorderLevel = 10;
+
     @Column
     private LocalDate expiryDate;
+
 
 }

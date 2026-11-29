@@ -1,8 +1,6 @@
 package com.abdelkhalek.storehub.catalog.inventory;
 
-import com.abdelkhalek.storehub.catalog.inventory.dto.AddMovementRequest;
-import com.abdelkhalek.storehub.catalog.inventory.dto.PagedResult;
-import com.abdelkhalek.storehub.catalog.inventory.dto.StockMovementResponse;
+import com.abdelkhalek.storehub.catalog.inventory.dto.*;
 import com.abdelkhalek.storehub.catalog.inventory.entity.StockMovement;
 import com.abdelkhalek.storehub.catalog.inventory.enums.MovementType;
 import com.abdelkhalek.storehub.catalog.inventory.service.StockService;
@@ -22,6 +20,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.time.Instant;
+import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
@@ -36,6 +35,26 @@ public class AdminInventoryController {
 
     private final StockService stockService;
     private final StoreService storeService;
+
+
+    @Operation(summary = "Update a product's reorder level (the only editable stock field)")
+    @PatchMapping("stock/{productId}")
+    StockResponse updateReorderLevel(@AuthenticationPrincipal Jwt jwt,
+                                     @PathVariable UUID productId,
+                                     @RequestBody @Valid UpdateReorderLevelRequest req) {
+        Integer level = req.reorderLevel();
+
+        return StockResponse.from(stockService.updateReorderLevel(currentStoreId(jwt.getSubject()), productId,
+                level));
+    }
+
+    @Operation(summary = "List the store's stock levels (read-only; changes go through movements)")
+    @GetMapping("stock")
+    List<StockResponse> listStock(@AuthenticationPrincipal Jwt jwt) {
+        return stockService.listStock(currentStoreId(jwt.getSubject())).stream()
+                .map(StockResponse::from)
+                .toList();
+    }
 
     @Operation(summary = "List stock movements (paged, filtered, sorted)")
     @GetMapping("movements")

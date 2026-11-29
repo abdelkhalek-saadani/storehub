@@ -2,7 +2,8 @@
   "menu": {
     "dashboard": "Dashboard",
     "products": "Products",
-    "inventory": "Inventory",
+    "stock": "Stock",
+    "inventory": "Stock movements",
     "design": "Design",
     "design.colors": "Color System",
     "design.icons": "Material Icons",

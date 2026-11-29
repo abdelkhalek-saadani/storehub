@@ -26,6 +26,7 @@ import { InventoryService } from './inventory.service';
 import { MovementDetails } from './movement-details';
 import { MovementForm } from './movement-form';
 import {TypedCellDef} from './directives/TypedCellDef';
+import {ActivatedRoute} from '@angular/router';
 
 @Component({
   selector: 'app-inventory-list',
@@ -247,13 +248,14 @@ export class InventoryList {
   private readonly productsService = inject(ProductsService);
   private readonly dialog = inject(MatDialog);
   private readonly snackBar = inject(MatSnackBar);
+  private readonly route = inject(ActivatedRoute);
 
   readonly columns = ['createdAt', 'product', 'type', 'quantityDelta', 'note', 'actions'];
   readonly typeLabels = MOVEMENT_TYPE_LABELS;
   readonly typeOptions: MovementType[] = ['NEW_BATCH', 'ADJUSTMENT', 'DEDUCT'];
 
   readonly filters = new FormGroup({
-    productId: new FormControl<string | null>(null),
+    productId: new FormControl<string | null>(this.route.snapshot.queryParamMap.get('productId')),
     type: new FormControl<MovementType | null>(null),
     from: new FormControl<string>('', { nonNullable: true }), // yyyy-MM-dd
     to: new FormControl<string>('', { nonNullable: true }),

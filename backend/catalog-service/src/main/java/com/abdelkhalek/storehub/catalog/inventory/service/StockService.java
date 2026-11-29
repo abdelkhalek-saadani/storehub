@@ -53,6 +53,30 @@ public class StockService {
     @Lazy
     private StockService self;
 
+    public StockEntity updateReorderLevel(UUID storeId, UUID productId, int level) {
+        int attempt = 0;
+        while (true) {
+            try {
+                return self.updateReorderLevelTx(storeId, productId, level);
+            } catch (ObjectOptimisticLockingFailureException ex) {
+                if (++attempt >= MAX_RETRIES) throw ex;
+            }
+        }
+    }
+
+    @Transactional
+    public StockEntity updateReorderLevelTx(UUID storeId, UUID productId, int level) {
+        StockEntity entity = stockRepository.findByStoreIdAndProductId(storeId, productId)
+                .orElseThrow(() -> new StockNotFoundException(productId));
+        entity.setReorderLevel(level);
+        return stockRepository.save(entity);
+    }
+
+    @Transactional(readOnly = true)
+    public List<StockEntity> listStock(UUID storeId) {
+        return stockRepository.findByStoreId(storeId);
+    }
+
     @Transactional(readOnly = true)
     public Page<StockMovement> searchMovements(UUID storeId, UUID productId, MovementType type,
                                                Instant from, Instant to, String q, Pageable pageable) {

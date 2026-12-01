@@ -29,7 +29,13 @@ export const routes: Routes = [
       {
         path: 'stock',
         loadComponent: () => import('./routes/stock/stock-list').then(m => m.StockList),
-        data: { title: 'Stock' },
+        data: {title: 'Stock'},
+      },
+
+      {
+        path: 'discounts',
+        loadComponent: () => import('./routes/discounts/list').then(m => m.DiscountsList),
+        data: {title: 'Discounts'},
       },
     ],
   },

@@ -7,9 +7,19 @@ import org.springframework.data.repository.query.Param;
 
 import java.time.Instant;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 public interface DiscountRepository extends JpaRepository<DiscountEntity, UUID> {
+
+    @Query("""
+    select distinct d from DiscountEntity d
+    left join fetch d.products
+    where d.storeId = :storeId
+    """)
+    List<DiscountEntity> findAllByStoreIdWithProducts(@Param("storeId") UUID storeId);
+
+    Optional<DiscountEntity> findByIdAndStoreId(UUID id, UUID storeId);
 
     @Query("""
         select distinct d from DiscountEntity d
@@ -36,6 +46,21 @@ public interface DiscountRepository extends JpaRepository<DiscountEntity, UUID> 
                                         @Param("productId") UUID productId,
                                         @Param("startsAt") Instant startsAt,
                                         @Param("endsAt") Instant endsAt);
+
+    @Query("""
+    select count(d) > 0 from DiscountEntity d
+    join d.products p
+    where d.storeId = :storeId
+      and p.id = :productId
+      and d.id <> :excludeId
+      and d.startsAt < :endsAt
+      and d.endsAt > :startsAt
+    """)
+    boolean existsOverlappingForProductExcluding(@Param("storeId") UUID storeId,
+                                                 @Param("productId") UUID productId,
+                                                 @Param("excludeId") UUID excludeId,
+                                                 @Param("startsAt") Instant startsAt,
+                                                 @Param("endsAt") Instant endsAt);
 
 }
 

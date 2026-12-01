@@ -4,9 +4,8 @@ import com.abdelkhalek.storehub.catalog.pricing.domain.models.DiscountType;
 import com.abdelkhalek.storehub.catalog.pricing.domain.models.discountrule.DiscountRule;
 import com.abdelkhalek.storehub.catalog.product.entity.ProductEntity;
 import jakarta.persistence.*;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import lombok.*;
+import lombok.experimental.Accessors;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
@@ -20,6 +19,9 @@ import java.util.UUID;
 @Getter
 @Setter
 @NoArgsConstructor
+@Builder
+@AllArgsConstructor
+@Accessors(chain = true)
 public class DiscountEntity {
 
     @Id
@@ -54,4 +56,7 @@ public class DiscountEntity {
     public boolean isActiveAt(Instant instant) {
         return !instant.isBefore(startsAt) && instant.isBefore(endsAt);
     }
+
+    @Column( length = 100)
+    private String name;
 }

@@ -4,6 +4,7 @@ import com.abdelkhalek.storehub.catalog.pricing.domain.models.DiscountType;
 import com.abdelkhalek.storehub.catalog.pricing.domain.models.DiscountWithProductIds;
 import com.abdelkhalek.storehub.catalog.pricing.domain.models.discountrule.DiscountRule;
 import com.abdelkhalek.storehub.catalog.pricing.domain.models.discountrule.PercentageOff;
+import com.abdelkhalek.storehub.catalog.pricing.dto.DiscountResponse;
 import com.abdelkhalek.storehub.catalog.pricing.entity.DiscountEntity;
 import com.abdelkhalek.storehub.catalog.pricing.exception.DiscountOverlapException;
 import com.abdelkhalek.storehub.catalog.pricing.repository.DiscountRepository;
@@ -71,11 +72,11 @@ class DiscountServiceTest {
         when(discountRepository.save(any(DiscountEntity.class)))
                 .thenAnswer(inv -> inv.getArgument(0));
 
-        DiscountEntity result = discountService.create(
-                storeId, DiscountType.PERCENTAGE_OFF, mock(PercentageOff.class), start, end,
-                Set.of(product));
+        DiscountResponse result = discountService.create(
+                storeId,"Discount name", mock(PercentageOff.class), start, end,
+                Set.of(product.getId()));
 
-        assertThat(result.getProducts()).contains(product);
+        assertThat(result.productIds()).contains(product.getId());
         verify(discountRepository).save(any(DiscountEntity.class));
     }
 
@@ -91,7 +92,8 @@ class DiscountServiceTest {
                 .thenReturn(true);
 
         assertThatThrownBy(() -> discountService.create(
-                storeId, DiscountType.PERCENTAGE_OFF, mock(PercentageOff.class), start, end, Set.of(product)))
+                storeId,"Discount name", mock(PercentageOff.class), start, end,
+                Set.of(product.getId())))
                 .isInstanceOf(DiscountOverlapException.class);
 
         verify(discountRepository, never()).save(any());

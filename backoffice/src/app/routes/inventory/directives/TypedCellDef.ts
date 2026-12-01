@@ -1,5 +1,6 @@
 import { Directive, Input } from '@angular/core';
-import { MatCellDef } from '@angular/material/table';
+import {MatCellDef, MatTableDataSource} from '@angular/material/table';
+import {MatPaginator} from '@angular/material/paginator';
 
 @Directive({
   selector: '[matCellDef][matCellDefDataSource]',
@@ -7,7 +8,7 @@ import { MatCellDef } from '@angular/material/table';
   providers: [{ provide: MatCellDef, useExisting: TypedCellDef }],
 })
 export class TypedCellDef<T> extends MatCellDef {
-  @Input() matCellDefDataSource!: T[] | undefined;
+  @Input() matCellDefDataSource!: T[] | MatTableDataSource<T, MatPaginator>  | undefined;
 
   static ngTemplateContextGuard<T>(
     dir: TypedCellDef<T>, ctx: unknown

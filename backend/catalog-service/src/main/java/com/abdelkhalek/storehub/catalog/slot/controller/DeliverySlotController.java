@@ -121,30 +121,4 @@ public class DeliverySlotController {
         slotBookingService.releaseReservation(reservationId);
     }
 
-    /*
-     * Owner exception-editing a single materialized occurrence (e.g. holiday
-     * capacity cut). Sets manualOverride=true so neither the nightly
-     * generation job nor a future config sync will ever touch this row again.
-     */
-    @SecurityRequirement(name = "bearerAuth")
-    @Operation(summary = "Manually override a slot's capacity or status",
-            description = "Marks the slot as manually overridden so automated jobs will not modify it afterward.")
-    @ApiResponse(responseCode = "200", description = "Slot updated")
-    @ApiResponse(responseCode = "404", description = "Slot not found for this store")
-    @PatchMapping("/{slotId}/override")
-    public DeliverySlot manualOverride(
-            @AuthenticationPrincipal Jwt jwt,
-            @PathVariable UUID slotId,
-            @RequestParam(required = false) Integer maxCapacity,
-            @RequestParam(required = false) DeliverySlot.Status status) {
-        UUID storeId = storeService.getStoreId(jwt.getSubject());
-        DeliverySlot slot = deliverySlotRepository.findByIdAndStoreId(slotId, storeId)
-                .orElseThrow(() -> new jakarta.persistence.EntityNotFoundException("Slot not found: " + slotId));
-
-        if (maxCapacity != null) slot.setMaxCapacity(maxCapacity);
-        if (status != null) slot.setStatus(status);
-        slot.setManualOverride(true);
-
-        return deliverySlotRepository.save(slot);
-    }
 }

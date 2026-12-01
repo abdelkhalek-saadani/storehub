@@ -12,5 +12,7 @@ public interface SlotConfigRepository extends JpaRepository<SlotConfig, UUID> {
     List<SlotConfig> findByStoreIdAndActiveTrueAndDayOfWeek(UUID storeId, int dayOfWeek);
 
     Optional<SlotConfig> findByIdAndStoreId(UUID id, UUID storeId);
+
+    List<SlotConfig> findByStoreId(UUID storeId);
 }
 

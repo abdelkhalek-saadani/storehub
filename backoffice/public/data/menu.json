@@ -19,6 +19,7 @@
     { "route": "inventory", "name": "inventory", "type": "link", "icon": "swap_vert" },
     { "route": "stock", "name": "stock", "type": "link", "icon": "inventory" },
     { "route": "discounts", "name": "discounts", "type": "link", "icon": "local_offer" },
+    { "route": "slots", "name": "slots", "type": "link", "icon": "schedule" },
     {
       "route": "/",
       "name": "sessions",

@@ -37,6 +37,11 @@ export const routes: Routes = [
         loadComponent: () => import('./routes/discounts/list').then(m => m.DiscountsList),
         data: {title: 'Discounts'},
       },
+      {
+        path: 'slots',
+        loadComponent: () => import('./routes/slots/slots-page').then(m => m.SlotsPage),
+        data: { title: 'Delivery slots' },
+      },
     ],
   },
   {

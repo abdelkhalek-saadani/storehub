@@ -20,6 +20,7 @@
     { "route": "stock", "name": "stock", "type": "link", "icon": "inventory" },
     { "route": "discounts", "name": "discounts", "type": "link", "icon": "local_offer" },
     { "route": "slots", "name": "slots", "type": "link", "icon": "schedule" },
+    { "route": "stock-reservations", "name": "stockReservations", "type": "link", "icon": "bookmark" },
     {
       "route": "/",
       "name": "sessions",

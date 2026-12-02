@@ -7,6 +7,7 @@ import com.abdelkhalek.storehub.catalog.inventory.entity.Reservation;
 import com.abdelkhalek.storehub.catalog.inventory.entity.StockEntity;
 import com.abdelkhalek.storehub.catalog.inventory.dto.Item;
 import com.abdelkhalek.storehub.catalog.inventory.exception.NoReservationsForSuchOrderException;
+import com.abdelkhalek.storehub.catalog.inventory.exception.ReservationAlreadyReleasedException;
 import com.abdelkhalek.storehub.catalog.inventory.mapper.StockMapper;
 import com.abdelkhalek.storehub.catalog.inventory.entity.StockMovement;
 import com.abdelkhalek.storehub.catalog.inventory.domain.*;
@@ -16,6 +17,7 @@ import com.abdelkhalek.storehub.catalog.inventory.repository.ReservationReposito
 import com.abdelkhalek.storehub.catalog.inventory.repository.StockMovementRepository;
 import com.abdelkhalek.storehub.catalog.inventory.repository.StockRepository;
 import com.abdelkhalek.storehub.catalog.pricing.exception.StockNotFoundException;
+import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -23,6 +25,7 @@ import org.springframework.context.annotation.Lazy;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
+import org.springframework.http.HttpStatus;
 import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -35,6 +38,7 @@ import java.util.NoSuchElementException;
 import java.util.UUID;
 
 import jakarta.persistence.criteria.Predicate;
+import org.springframework.web.server.ResponseStatusException;
 
 @Slf4j
 @Service
@@ -78,8 +82,30 @@ public class StockService {
     }
 
     @Transactional(readOnly = true)
+    public Page<Reservation> searchReservations(UUID storeId, UUID productId, UUID orderId,
+                                                ReservationStatus status, boolean overdue,
+                                                Instant from, Instant to, Pageable pageable) {
+        Specification<Reservation> spec = (root, query, cb) -> {
+            List<Predicate> p = new ArrayList<>();
+            p.add(cb.equal(root.get("storeId"), storeId));
+            if (productId != null) p.add(cb.equal(root.get("productId"), productId));
+            if (orderId != null) p.add(cb.equal(root.get("orderId"), orderId));
+            if (status != null) p.add(cb.equal(root.get("status"), status));
+            if (overdue) {
+                p.add(cb.equal(root.get("status"), ReservationStatus.ACTIVE));
+                p.add(cb.lessThanOrEqualTo(root.<Instant>get("expiresAt"), Instant.now()));
+            }
+            if (from != null) p.add(cb.greaterThanOrEqualTo(root.<Instant>get("createdAt"), from));
+            if (to != null) p.add(cb.lessThan(root.<Instant>get("createdAt"), to));
+            return cb.and(p.toArray(Predicate[]::new));
+        };
+        return reservationRepository.findAll(spec, pageable);
+    }
+
+    @Transactional(readOnly = true)
     public Page<StockMovement> searchMovements(UUID storeId, UUID productId, MovementType type,
-                                               Instant from, Instant to, String q, Pageable pageable) {
+                                               Instant from, Instant to, String q,
+                                               Pageable pageable) {
         Specification<StockMovement> spec = (root, query, cb) -> {
             List<Predicate> p = new ArrayList<>();
             p.add(cb.equal(root.get("storeId"), storeId));
@@ -248,12 +274,12 @@ public class StockService {
      */
     @Transactional
     public void releaseItems(List<UUID> reservationIds) {
-        List<Reservation> active = reservationRepository
-                .findAllById(reservationIds);
-
-        UUID storeId = active.getFirst().getStoreId();
-
-        releaseItems(active, storeId);
+        List<Reservation> active =
+                reservationRepository.findAllByIdInAndStatus(reservationIds, ReservationStatus.ACTIVE);
+        if (active.isEmpty()) {
+            throw new NoSuchElementException("No active reservations found");
+        }
+        releaseItems(active, active.getFirst().getStoreId());
     }
 
     /**
@@ -288,6 +314,7 @@ public class StockService {
         }
     }
 
+
     /**
      * <b>Note:</b> Not used yet in the codebase, this will be wired to a @Scheduled
      * method to handle dead reservations
@@ -314,4 +341,46 @@ public class StockService {
             reservationRepository.save(reservation);
         }
     }
+
+    /**
+     * Manual release of a hold that expired without being resolved. Same whole-method retry as checkout.
+     */
+    public Reservation releaseReservation(UUID storeId, UUID reservationId) {
+        int attempt = 0;
+        while (true) {
+            try {
+                return self.releaseReservationTx(storeId, reservationId);
+            } catch (ObjectOptimisticLockingFailureException ex) {
+                if (++attempt >= MAX_RETRIES) throw ex;
+            }
+        }
+    }
+
+    @Transactional
+    public Reservation releaseReservationTx(UUID storeId, UUID reservationId) {
+        Reservation reservation = reservationRepository.findByIdAndStoreId(reservationId, storeId)
+                .orElseThrow(() -> new EntityNotFoundException("Reservation not found"));
+
+        // After a retry this re-reads fresh data, so a concurrent confirm/expire shows up here
+        if (reservation.getStatus() != ReservationStatus.ACTIVE) {
+            throw new ReservationAlreadyReleasedException(
+                    "This reservation is already " + reservation.getStatus().name().toLowerCase());
+        }
+        if (reservation.getExpiresAt().isAfter(Instant.now())) {
+            throw new RuntimeException(
+                    "This hold has not expired yet. It is released automatically when the payment fails or the hold expires.");
+        }
+
+        StockEntity stockEntity = stockRepository
+                .findByStoreIdAndProductId(storeId, reservation.getProductId())
+                .orElseThrow(() -> new StockNotFoundException(reservation.getProductId()));
+        Stock stock = stockMapper.toDomain(stockEntity);
+        stock.release(reservation.getQuantity());
+        stockMapper.applyTo(stock, stockEntity);
+        stockRepository.save(stockEntity);
+
+        reservation.release();
+        return reservationRepository.save(reservation);
+    }
+
 }

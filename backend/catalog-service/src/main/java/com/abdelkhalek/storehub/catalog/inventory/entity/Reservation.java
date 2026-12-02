@@ -21,6 +21,9 @@ import java.util.UUID;
 @NoArgsConstructor
 public class Reservation {
 
+    @Version
+    private long version;
+
     @Id
     @GeneratedValue
     private UUID id;

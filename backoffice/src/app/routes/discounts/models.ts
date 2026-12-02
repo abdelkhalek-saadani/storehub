@@ -68,7 +68,10 @@ export function describeRule(rule: DiscountRule): string {
 }
 
 // Same boundaries as the backend: starts inclusive, ends exclusive
-export function statusOf(d: { startsAt: string; endsAt: string }, now = Date.now()): DiscountStatus {
+export function statusOf(
+  d: { startsAt: string; endsAt: string },
+  now = Date.now(),
+): DiscountStatus {
   if (now < Date.parse(d.startsAt)) return 'scheduled';
   if (now >= Date.parse(d.endsAt)) return 'expired';
   return 'active';

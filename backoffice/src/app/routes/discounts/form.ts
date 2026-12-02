@@ -26,14 +26,15 @@ import {
   toLocalInput,
 } from './models';
 import { DiscountsService } from './services';
-import { Product} from '../products/models/product.model';
+import { Product } from '../products/models/product.model';
 
 export interface DiscountFormData {
   discount: Discount | null; // null when creating
   products: Product[];
 }
 
-type RuleField = 'percent' | 'amount' | 'requiredQty' | 'freeQty' | 'minimumQuantity' | 'percentage';
+type RuleField =
+  'percent' | 'amount' | 'requiredQty' | 'freeQty' | 'minimumQuantity' | 'percentage';
 
 const INTEGER = Validators.pattern(/^\d+$/);
 
@@ -53,8 +54,6 @@ const TYPE_FIELDS: Record<DiscountType, RuleField[]> = {
   BUY_X_GET_Y: ['requiredQty', 'freeQty'],
   QUANTITY: ['minimumQuantity', 'percentage'],
 };
-
-
 
 @Component({
   selector: 'app-discount-form',
@@ -80,7 +79,6 @@ const TYPE_FIELDS: Record<DiscountType, RuleField[]> = {
           </mat-select>
           <mat-hint>{{ typeHints[type()] }}</mat-hint>
         </mat-form-field>
-
 
         @switch (type()) {
           @case ('PERCENTAGE_OFF') {
@@ -180,9 +178,11 @@ const TYPE_FIELDS: Record<DiscountType, RuleField[]> = {
       gap: 4px;
       padding-top: 8px !important;
     }
+
     mat-form-field {
       width: 100%;
     }
+
     .error {
       color: #d32f2f;
       margin: 0 0 8px;
@@ -210,21 +210,38 @@ export class DiscountForm {
         Validators.maxLength(100),
       ]),
       type: this.fb.nonNullable.control<DiscountType>(this.data.discount?.type ?? 'PERCENTAGE_OFF'),
-      percent: this.fb.control<number | null>(this.rule?.ruleType === 'PERCENTAGE_OFF' ? this.rule.percent : null),
-      amount: this.fb.control<number | null>(this.rule?.ruleType === 'FIXED_AMOUNT_OFF' ? this.rule.amount : null),
-      requiredQty: this.fb.control<number | null>(this.rule?.ruleType === 'BUY_X_GET_Y' ? this.rule.requiredQty : null),
-      freeQty: this.fb.control<number | null>(this.rule?.ruleType === 'BUY_X_GET_Y' ? this.rule.freeQty : null),
-      minimumQuantity: this.fb.control<number | null>(this.rule?.ruleType === 'QUANTITY' ? this.rule.minimumQuantity : null),
-      percentage: this.fb.control<number | null>(this.rule?.ruleType === 'QUANTITY' ? this.rule.percentage : null),
+      percent: this.fb.control<number | null>(
+        this.rule?.ruleType === 'PERCENTAGE_OFF' ? this.rule.percent : null,
+      ),
+      amount: this.fb.control<number | null>(
+        this.rule?.ruleType === 'FIXED_AMOUNT_OFF' ? this.rule.amount : null,
+      ),
+      requiredQty: this.fb.control<number | null>(
+        this.rule?.ruleType === 'BUY_X_GET_Y' ? this.rule.requiredQty : null,
+      ),
+      freeQty: this.fb.control<number | null>(
+        this.rule?.ruleType === 'BUY_X_GET_Y' ? this.rule.freeQty : null,
+      ),
+      minimumQuantity: this.fb.control<number | null>(
+        this.rule?.ruleType === 'QUANTITY' ? this.rule.minimumQuantity : null,
+      ),
+      percentage: this.fb.control<number | null>(
+        this.rule?.ruleType === 'QUANTITY' ? this.rule.percentage : null,
+      ),
       startsAt: this.fb.nonNullable.control(
         toLocalInput(this.data.discount?.startsAt ?? new Date().toISOString()),
         Validators.required,
       ),
       endsAt: this.fb.nonNullable.control(
-        toLocalInput(this.data.discount?.endsAt ?? new Date(Date.now() + 7 * 86_400_000).toISOString()),
+        toLocalInput(
+          this.data.discount?.endsAt ?? new Date(Date.now() + 7 * 86_400_000).toISOString(),
+        ),
         Validators.required,
       ),
-      productIds: this.fb.nonNullable.control<string[]>(this.data.discount?.productIds ?? [], Validators.required),
+      productIds: this.fb.nonNullable.control<string[]>(
+        this.data.discount?.productIds ?? [],
+        Validators.required,
+      ),
     },
     { validators: rangeValidator },
   );
@@ -281,11 +298,14 @@ export class DiscountForm {
       case 'BUY_X_GET_Y':
         return { ruleType: 'BUY_X_GET_Y', requiredQty: v.requiredQty!, freeQty: v.freeQty! };
       case 'QUANTITY':
-        return { ruleType: 'QUANTITY', minimumQuantity: v.minimumQuantity!, percentage: v.percentage! };
+        return {
+          ruleType: 'QUANTITY',
+          minimumQuantity: v.minimumQuantity!,
+          percentage: v.percentage!,
+        };
     }
   }
 }
-
 
 const rangeValidator: ValidatorFn = (group: AbstractControl): ValidationErrors | null => {
   const start = group.get('startsAt')?.value as string;

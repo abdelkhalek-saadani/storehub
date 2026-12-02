@@ -16,7 +16,7 @@ import { MatSort, MatSortModule } from '@angular/material/sort';
 import { MatTableDataSource, MatTableModule } from '@angular/material/table';
 import { debounceTime, map } from 'rxjs';
 import { ProductsService } from '../products/products.service';
-import { DiscountForm} from './form';
+import { DiscountForm } from './form';
 import {
   DISCOUNT_STATUS_LABELS,
   DISCOUNT_TYPES,
@@ -28,7 +28,7 @@ import {
   statusOf,
 } from './models';
 import { DiscountsService } from './services';
-import {TypedCellDef} from '../inventory/directives/TypedCellDef';
+import { TypedCellDef } from '../inventory/directives/TypedCellDef';
 
 interface DiscountRow extends Discount {
   status: DiscountStatus;
@@ -68,7 +68,7 @@ function matches(row: DiscountRow, c: Criteria): boolean {
     MatIconModule,
     MatDialogModule,
     MatProgressBarModule,
-    TypedCellDef
+    TypedCellDef,
   ],
   template: `
     <div class="header">
@@ -136,7 +136,7 @@ function matches(row: DiscountRow, c: Criteria): boolean {
 
         <ng-container matColumnDef="type">
           <th mat-header-cell *matHeaderCellDef mat-sort-header>Type</th>
-          <td mat-cell *matCellDef="let d; dataSource: dataSource" >{{ typeLabels[d.type] }}</td>
+          <td mat-cell *matCellDef="let d; dataSource: dataSource">{{ typeLabels[d.type] }}</td>
         </ng-container>
 
         <ng-container matColumnDef="offer">
@@ -194,52 +194,63 @@ function matches(row: DiscountRow, c: Criteria): boolean {
     :host {
       display: block;
     }
+
     .header {
       display: flex;
       align-items: center;
       justify-content: space-between;
       margin-bottom: 16px;
     }
+
     h1 {
       margin: 0;
     }
+
     .filters {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 12px
+      gap: 12px;
     }
 
     .table-wrap {
       overflow-x: auto;
     }
+
     table {
       width: 100%;
     }
+
     .strong {
       font-weight: 600;
       white-space: nowrap;
     }
+
     .actions {
       text-align: right;
       white-space: nowrap;
     }
+
     .empty {
       padding: 24px;
       text-align: center;
     }
+
     .chip {
       padding: 2px 10px;
       border-radius: 12px;
       font-size: 12px;
       background: color-mix(in srgb, currentColor 12%, transparent);
     }
+
     .chip-active {
       color: #2e7d32;
     }
+
     .chip-scheduled {
       color: #1976d2;
     }
+
     .chip-expired {
       color: #757575;
     }
@@ -251,7 +262,16 @@ export class DiscountsList implements AfterViewInit {
   private readonly dialog = inject(MatDialog);
   private readonly snackBar = inject(MatSnackBar);
 
-  readonly columns = ['name','products', 'type', 'offer', 'startsAt', 'endsAt', 'status', 'actions'];
+  readonly columns = [
+    'name',
+    'products',
+    'type',
+    'offer',
+    'startsAt',
+    'endsAt',
+    'status',
+    'actions',
+  ];
   readonly types = DISCOUNT_TYPES;
   readonly typeLabels = DISCOUNT_TYPE_LABELS;
   readonly statusLabels = DISCOUNT_STATUS_LABELS;
@@ -274,7 +294,9 @@ export class DiscountsList implements AfterViewInit {
     { initialValue: this.filters.getRawValue() },
   );
 
-  private readonly discountsRes = rxResource<Discount[],unknown>({ stream: () => this.discountsService.list() });
+  private readonly discountsRes = rxResource<Discount[], unknown>({
+    stream: () => this.discountsService.list(),
+  });
   private readonly productsRes = rxResource({ stream: () => this.productsService.list() });
 
   readonly productsLoading = this.productsRes.isLoading;
@@ -284,11 +306,11 @@ export class DiscountsList implements AfterViewInit {
 
   private readonly rows = computed<DiscountRow[]>(() => {
     const discounts = this.discountsRes.hasValue() ? this.discountsRes.value() : [];
-    const byId = new Map(this.products().map(p => [p.id, p]));
+    const byId = new Map(this.products().map((p) => [p.id, p]));
     const now = Date.now();
-    return discounts.map(d => {
-      const productNames = d.productIds.map(id => byId.get(id)?.name ?? id);
-      const skus = d.productIds.map(id => byId.get(id)?.sku ?? '');
+    return discounts.map((d) => {
+      const productNames = d.productIds.map((id) => byId.get(id)?.name ?? id);
+      const skus = d.productIds.map((id) => byId.get(id)?.sku ?? '');
       const offer = describeRule(d.rule);
       return {
         ...d,
@@ -357,7 +379,7 @@ export class DiscountsList implements AfterViewInit {
         data: { discount: discount ?? null, products: this.products() },
       })
       .afterClosed()
-      .subscribe(saved => {
+      .subscribe((saved) => {
         if (!saved) return;
         this.snackBar.open(discount ? 'Discount updated' : 'Discount created', 'OK', {
           duration: 3000,

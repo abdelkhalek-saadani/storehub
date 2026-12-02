@@ -1,20 +1,28 @@
-import {DatePipe} from '@angular/common';
-import {AfterViewInit, Component, computed, effect, inject, signal, viewChild} from '@angular/core';
-import {rxResource, toSignal} from '@angular/core/rxjs-interop';
-import {FormControl, FormGroup, ReactiveFormsModule, Validators} from '@angular/forms';
-import {MatButtonModule} from '@angular/material/button';
-import {MatFormFieldModule} from '@angular/material/form-field';
-import {MatIconModule} from '@angular/material/icon';
-import {MatInputModule} from '@angular/material/input';
-import {MatPaginator, MatPaginatorModule} from '@angular/material/paginator';
-import {MatProgressBarModule} from '@angular/material/progress-bar';
-import {MatSelectModule} from '@angular/material/select';
-import {MatSnackBar} from '@angular/material/snack-bar';
-import {MatSort, MatSortModule} from '@angular/material/sort';
-import {MatTableDataSource, MatTableModule} from '@angular/material/table';
-import {RouterLink} from '@angular/router';
-import {debounceTime, map} from 'rxjs';
-import {ProductsService} from '../products/products.service';
+import { DatePipe } from '@angular/common';
+import {
+  AfterViewInit,
+  Component,
+  computed,
+  effect,
+  inject,
+  signal,
+  viewChild,
+} from '@angular/core';
+import { rxResource, toSignal } from '@angular/core/rxjs-interop';
+import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { MatButtonModule } from '@angular/material/button';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatIconModule } from '@angular/material/icon';
+import { MatInputModule } from '@angular/material/input';
+import { MatPaginator, MatPaginatorModule } from '@angular/material/paginator';
+import { MatProgressBarModule } from '@angular/material/progress-bar';
+import { MatSelectModule } from '@angular/material/select';
+import { MatSnackBar } from '@angular/material/snack-bar';
+import { MatSort, MatSortModule } from '@angular/material/sort';
+import { MatTableDataSource, MatTableModule } from '@angular/material/table';
+import { RouterLink } from '@angular/router';
+import { debounceTime, map } from 'rxjs';
+import { ProductsService } from '../products/products.service';
 import {
   EXPIRY_SOON_DAYS,
   ExpiryFilter,
@@ -25,11 +33,9 @@ import {
   expiryOf,
   levelOf,
 } from './stock.model';
-import {StockService} from './stock.service';
-import {HttpErrorResponse} from '@angular/common/http';
-import {MatRippleModule} from '@angular/material/core';
-
-
+import { StockService } from './stock.service';
+import { HttpErrorResponse } from '@angular/common/http';
+import { MatRippleModule } from '@angular/material/core';
 
 @Component({
   selector: 'app-stock-list',
@@ -48,8 +54,7 @@ import {MatRippleModule} from '@angular/material/core';
     MatProgressBarModule,
     MatRippleModule,
   ],
-  template: `
-    <div class="header">
+  template: ` <div class="header">
       <h1>Stock</h1>
       <button mat-stroked-button (click)="reload()">
         <mat-icon>refresh</mat-icon>
@@ -66,15 +71,33 @@ import {MatRippleModule} from '@angular/material/core';
         <span>Units on hand</span>
         <strong>{{ stats().onHand }}</strong>
       </div>
-      <div matRipple class="stat cursor-pointer" (click)="filters.controls.status.setValue('reserved')">
+      <div
+        tabindex="0"
+        matRipple
+        class="stat cursor-pointer"
+        (click)="filters.controls.status.setValue('reserved')"
+        (keydown.enter)="filters.controls.status.setValue('reserved')"
+      >
         <span>Reserved</span>
         <strong>{{ stats().reserved }}</strong>
       </div>
-      <div matRipple class="stat stat-low cursor-pointer" (click)="filters.controls.status.setValue('low')">
+      <div
+        matRipple
+        class="stat stat-low cursor-pointer"
+        (click)="filters.controls.status.setValue('low')"
+        (keydown.enter)="filters.controls.status.setValue('low')"
+        tabindex="0"
+      >
         <span>Low stock</span>
         <strong>{{ stats().low }}</strong>
       </div>
-      <div matRipple class="stat stat-out cursor-pointer" (click)="filters.controls.status.setValue('out')">
+      <div
+        matRipple
+        class="stat stat-out cursor-pointer"
+        (click)="filters.controls.status.setValue('out')"
+        (keydown.enter)="filters.controls.status.setValue('out')"
+        tabindex="0"
+      >
         <span>Out of stock</span>
         <strong>{{ stats().out }}</strong>
       </div>
@@ -83,7 +106,7 @@ import {MatRippleModule} from '@angular/material/core';
     <form [formGroup]="filters" class="filters mb-2">
       <mat-form-field class="flex flex-row items-center" appearance="outline">
         <mat-label>Search name or SKU</mat-label>
-        <input matInput formControlName="q"/>
+        <input matInput formControlName="q" />
         <mat-icon matSuffix>search</mat-icon>
       </mat-form-field>
 
@@ -103,7 +126,7 @@ import {MatRippleModule} from '@angular/material/core';
         <mat-select formControlName="expiry">
           <mat-option value="all">All</mat-option>
           <mat-option value="expired">Expired</mat-option>
-          <mat-option value="soon">Expiring within ${EXPIRY_SOON_DAYS} days</mat-option>
+          <mat-option value="soon">Expiring within {{ EXPIRY_SOON_DAYS }} days</mat-option>
           <mat-option value="none">No expiry date</mat-option>
         </mat-select>
       </mat-form-field>
@@ -112,7 +135,7 @@ import {MatRippleModule} from '@angular/material/core';
     </form>
 
     @if (loading()) {
-      <mat-progress-bar mode="indeterminate"/>
+      <mat-progress-bar mode="indeterminate" />
     }
 
     <div class="table-wrap">
@@ -170,7 +193,12 @@ import {MatRippleModule} from '@angular/material/core';
                 >
                   <mat-icon>check</mat-icon>
                 </button>
-                <button mat-icon-button aria-label="Cancel" [disabled]="saving()" (click)="cancelEdit()">
+                <button
+                  mat-icon-button
+                  aria-label="Cancel"
+                  [disabled]="saving()"
+                  (click)="cancelEdit()"
+                >
                   <mat-icon>close</mat-icon>
                 </button>
               </div>
@@ -201,7 +229,9 @@ import {MatRippleModule} from '@angular/material/core';
                 @if (e.state === 'expired') {
                   <span class="chip chip-out">Expired</span>
                 } @else if (e.state === 'soon') {
-                  <span class="chip chip-low">{{ e.days === 0 ? 'Today' : 'in ' + e.days + ' d' }}</span>
+                  <span class="chip chip-low">{{
+                    e.days === 0 ? 'Today' : 'in ' + e.days + ' d'
+                  }}</span>
                 }
               }
             } @else {
@@ -221,6 +251,15 @@ import {MatRippleModule} from '@angular/material/core';
             >
               <mat-icon>history</mat-icon>
             </a>
+
+            <a
+              mat-icon-button
+              aria-label="View reservations"
+              [routerLink]="['/stock-reservations']"
+              [queryParams]="{ productId: s.productId }"
+            >
+              <mat-icon>bookmark</mat-icon>
+            </a>
           </td>
         </ng-container>
 
@@ -237,8 +276,7 @@ import {MatRippleModule} from '@angular/material/core';
       </table>
     </div>
 
-    <mat-paginator [pageSize]="10" [pageSizeOptions]="[10, 25, 50]" showFirstLastButtons/>
-  `,
+    <mat-paginator [pageSize]="10" [pageSizeOptions]="[10, 25, 50]" showFirstLastButtons />`,
   styles: `
     :host {
       display: block;
@@ -382,10 +420,9 @@ export class StockList implements AfterViewInit {
   private readonly sort = viewChild.required(MatSort);
 
   readonly filters = new FormGroup({
-    q: new FormControl('', {nonNullable: true}),
-    status: new FormControl<StockStatusFilter>('all', {nonNullable: true}),
-    expiry: new FormControl<ExpiryFilter>('all', {nonNullable: true}),
-
+    q: new FormControl('', { nonNullable: true }),
+    status: new FormControl<StockStatusFilter>('all', { nonNullable: true }),
+    expiry: new FormControl<ExpiryFilter>('all', { nonNullable: true }),
   });
 
   private readonly criteria = toSignal(
@@ -393,13 +430,11 @@ export class StockList implements AfterViewInit {
       debounceTime(250),
       map(() => this.filters.getRawValue()),
     ),
-    {initialValue: this.filters.getRawValue()},
+    { initialValue: this.filters.getRawValue() },
   );
 
-  private readonly stockRes =
-    rxResource({stream: () => this.stockService.list()});
-  private readonly productsRes =
-    rxResource({stream: () => this.productsService.list()});
+  private readonly stockRes = rxResource({ stream: () => this.stockService.list() });
+  private readonly productsRes = rxResource({ stream: () => this.productsService.list() });
 
   readonly loading = computed(() => this.stockRes.isLoading() || this.productsRes.isLoading());
 
@@ -407,8 +442,8 @@ export class StockList implements AfterViewInit {
   private readonly rows = computed<StockRow[]>(() => {
     const stock = this.stockRes.hasValue() ? this.stockRes.value() : [];
     const products = this.productsRes.hasValue() ? this.productsRes.value() : [];
-    const byId = new Map(products.map(p => [p.id, p]));
-    return stock.map(s => ({
+    const byId = new Map(products.map((p) => [p.id, p]));
+    return stock.map((s) => ({
       ...s,
       name: byId.get(s.productId)?.name ?? s.productId,
       sku: byId.get(s.productId)?.sku ?? '',
@@ -422,8 +457,8 @@ export class StockList implements AfterViewInit {
       products: rows.length,
       onHand: rows.reduce((sum, r) => sum + r.quantityOnHand, 0),
       reserved: rows.reduce((sum, r) => sum + r.quantityReserved, 0),
-      low: rows.filter(r => levelOf(r.quantityAvailable, r.reorderLevel) === 'low').length,
-      out: rows.filter(r => levelOf(r.quantityAvailable, r.reorderLevel) === 'out').length,
+      low: rows.filter((r) => levelOf(r.quantityAvailable, r.reorderLevel) === 'low').length,
+      out: rows.filter((r) => levelOf(r.quantityAvailable, r.reorderLevel) === 'out').length,
     };
   });
 
@@ -451,7 +486,7 @@ export class StockList implements AfterViewInit {
     });
     effect(() => {
       if (this.stockRes.error() || this.productsRes.error()) {
-        this.snackBar.open('Could not load stock', 'OK', {duration: 4000});
+        this.snackBar.open('Could not load stock', 'OK', { duration: 4000 });
       }
     });
   }
@@ -466,7 +501,7 @@ export class StockList implements AfterViewInit {
   }
 
   clearFilters() {
-    this.filters.reset({q: '', status: 'all', expiry: 'all'});
+    this.filters.reset({ q: '', status: 'all', expiry: 'all' });
   }
 
   expiry(row: StockRow) {
@@ -508,7 +543,7 @@ export class StockList implements AfterViewInit {
       next: () => {
         this.saving.set(false);
         this.editingId.set(null);
-        this.snackBar.open('Reorder level updated', 'OK', {duration: 3000});
+        this.snackBar.open('Reorder level updated', 'OK', { duration: 3000 });
         this.stockRes.reload();
       },
       error: (err: HttpErrorResponse) => {
@@ -520,6 +555,7 @@ export class StockList implements AfterViewInit {
     });
   }
 
+  protected readonly EXPIRY_SOON_DAYS = EXPIRY_SOON_DAYS;
 }
 
 interface Criteria {
@@ -527,7 +563,6 @@ interface Criteria {
   status: StockStatusFilter;
   expiry: ExpiryFilter;
 }
-
 
 function matches(row: StockRow, c: Criteria): boolean {
   const q = c.q.trim().toLowerCase();

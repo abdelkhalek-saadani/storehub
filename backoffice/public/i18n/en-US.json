@@ -6,6 +6,7 @@
     "inventory": "Stock movements",
     "discounts": "Discounts",
     "slots": "Delivery slots",
+    "stockReservations": "Stock reservations",
     "design": "Design",
     "design.colors": "Color System",
     "design.icons": "Material Icons",

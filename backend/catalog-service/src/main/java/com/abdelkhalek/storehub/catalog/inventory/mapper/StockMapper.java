@@ -1,5 +1,7 @@
 package com.abdelkhalek.storehub.catalog.inventory.mapper;
 
+import com.abdelkhalek.storehub.catalog.inventory.dto.StockReservationResponse;
+import com.abdelkhalek.storehub.catalog.inventory.entity.Reservation;
 import com.abdelkhalek.storehub.catalog.inventory.entity.StockEntity;
 import com.abdelkhalek.storehub.catalog.inventory.domain.Stock;
 import org.mapstruct.Mapper;
@@ -16,5 +18,7 @@ public interface StockMapper {
     @Mapping(target = "productId", ignore = true)
     @Mapping(target = "version", ignore = true)
     void applyTo(Stock domain, @MappingTarget StockEntity entity);
+
+    StockReservationResponse toResponse(Reservation domain);
 
 }

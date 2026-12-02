@@ -24,9 +24,7 @@ import { SlotsService } from './service';
   ],
   template: `
     <div class="header">
-      <p class="intro">
-        Weekly rules that generate your bookable slots for the coming days.
-      </p>
+      <p class="intro">Weekly rules that generate your bookable slots for the coming days.</p>
       <button mat-flat-button (click)="openForm()">
         <mat-icon>add</mat-icon>
         New schedule
@@ -88,17 +86,17 @@ import { SlotsService } from './service';
           <th mat-header-cell *matHeaderCellDef></th>
           <td mat-cell *matCellDef="let c" class="actions">
             <div class="flex items-center">
-            <button mat-icon-button aria-label="Edit schedule" (click)="openForm(c)">
-              <mat-icon>edit</mat-icon>
-            </button>
-            <button
-              mat-icon-button
-              [attr.aria-label]="c.active ? 'Deactivate schedule' : 'Activate schedule'"
-              [title]="c.active ? 'Deactivate' : 'Activate'"
-              (click)="toggleActive(c)"
-            >
-              <mat-icon>{{ c.active ? 'pause_circle' : 'play_circle' }}</mat-icon>
-            </button>
+              <button mat-icon-button aria-label="Edit schedule" (click)="openForm(c)">
+                <mat-icon>edit</mat-icon>
+              </button>
+              <button
+                mat-icon-button
+                [attr.aria-label]="c.active ? 'Deactivate schedule' : 'Activate schedule'"
+                [title]="c.active ? 'Deactivate' : 'Activate'"
+                (click)="toggleActive(c)"
+              >
+                <mat-icon>{{ c.active ? 'pause_circle' : 'play_circle' }}</mat-icon>
+              </button>
             </div>
           </td>
         </ng-container>
@@ -121,6 +119,7 @@ import { SlotsService } from './service';
       display: block;
       padding-top: 16px;
     }
+
     .header {
       display: flex;
       align-items: center;
@@ -128,36 +127,45 @@ import { SlotsService } from './service';
       gap: 12px;
       margin-bottom: 16px;
     }
+
     .intro {
       margin: 0;
       opacity: 0.7;
     }
+
     .table-wrap {
       overflow-x: auto;
     }
+
     table {
       width: 100%;
     }
+
     .strong {
       font-weight: 600;
     }
+
     .actions {
       text-align: right;
       white-space: nowrap;
     }
+
     .empty {
       padding: 24px;
       text-align: center;
     }
+
     .chip {
       padding: 2px 10px;
       border-radius: 12px;
       font-size: 12px;
       background: color-mix(in srgb, currentColor 12%, transparent);
     }
+
     .chip-active {
       color: #2e7d32;
     }
+
     .chip-off {
       color: #757575;
     }
@@ -168,7 +176,16 @@ export class SlotConfigsList {
   private readonly dialog = inject(MatDialog);
   private readonly snackBar = inject(MatSnackBar);
 
-  readonly columns = ['day', 'window', 'duration', 'capacity', 'cutoff', 'fee', 'status', 'actions'];
+  readonly columns = [
+    'day',
+    'window',
+    'duration',
+    'capacity',
+    'cutoff',
+    'fee',
+    'status',
+    'actions',
+  ];
   readonly dayNames = DAY_NAMES;
   readonly hhmm = hhmm;
 
@@ -177,7 +194,8 @@ export class SlotConfigsList {
 
   readonly rows = computed(() =>
     [...(this.res.hasValue() ? this.res.value() : [])].sort(
-      (a, b) => dayOrder(a.dayOfWeek) - dayOrder(b.dayOfWeek) || a.startTime.localeCompare(b.startTime),
+      (a, b) =>
+        dayOrder(a.dayOfWeek) - dayOrder(b.dayOfWeek) || a.startTime.localeCompare(b.startTime),
     ),
   );
 
@@ -193,7 +211,7 @@ export class SlotConfigsList {
     this.dialog
       .open(SlotConfigForm, { width: '480px', disableClose: true, data: config ?? null })
       .afterClosed()
-      .subscribe(saved => {
+      .subscribe((saved) => {
         if (!saved) return;
         this.snackBar.open(config ? 'Schedule updated' : 'Schedule created', 'OK', {
           duration: 3000,

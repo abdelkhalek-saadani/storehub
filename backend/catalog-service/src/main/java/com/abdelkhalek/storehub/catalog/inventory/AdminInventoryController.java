@@ -1,8 +1,11 @@
 package com.abdelkhalek.storehub.catalog.inventory;
 
 import com.abdelkhalek.storehub.catalog.inventory.dto.*;
+import com.abdelkhalek.storehub.catalog.inventory.dto.StockReservationResponse;
 import com.abdelkhalek.storehub.catalog.inventory.entity.StockMovement;
 import com.abdelkhalek.storehub.catalog.inventory.enums.MovementType;
+import com.abdelkhalek.storehub.catalog.inventory.enums.ReservationStatus;
+import com.abdelkhalek.storehub.catalog.inventory.mapper.StockMapper;
 import com.abdelkhalek.storehub.catalog.inventory.service.StockService;
 import com.abdelkhalek.storehub.catalog.store.service.StoreService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -32,9 +35,12 @@ public class AdminInventoryController {
 
     private static final Set<String> SORTABLE = Set.of("createdAt", "quantityDelta", "type");
     private static final int MAX_PAGE_SIZE = 100;
+    private static final Set<String> RESERVATION_SORTABLE =
+            Set.of("createdAt", "expiresAt", "quantity", "status");
 
     private final StockService stockService;
     private final StoreService storeService;
+    private final StockMapper stockMapper;
 
 
     @Operation(summary = "Update a product's reorder level (the only editable stock field)")
@@ -71,10 +77,8 @@ public class AdminInventoryController {
             @RequestParam(defaultValue = "desc") String sortDir) {
 
         if (!SORTABLE.contains(sortBy)) bad("Cannot sort by " + sortBy);
-        Sort.Direction dir = "asc".equalsIgnoreCase(sortDir) ? Sort.Direction.ASC : Sort.Direction.DESC;
-        // "id" is a tie-breaker so pages stay stable when createdAt values are equal
-        Sort sort = Sort.by(dir, sortBy).and(Sort.by(Sort.Direction.DESC, "id"));
-        PageRequest pageable = PageRequest.of(Math.max(page, 0), Math.min(Math.max(size, 1), MAX_PAGE_SIZE), sort);
+        PageRequest pageable = buildPage(sortDir, sortBy, page, size);
+
 
         Page<StockMovementResponse> result = stockService
                 .searchMovements(currentStoreId(jwt.getSubject()), productId, type, from, to, q, pageable)
@@ -115,5 +119,44 @@ public class AdminInventoryController {
 
     private UUID currentStoreId(String keycloakId) {
         return storeService.getStoreId(keycloakId);
+    }
+
+
+    @Operation(summary = "List stock reservations (paged, filtered, sorted)")
+    @GetMapping("reservations")
+    PagedResult<StockReservationResponse> listReservations(
+            @AuthenticationPrincipal Jwt jwt,
+            @RequestParam(required = false) UUID productId,
+            @RequestParam(required = false) UUID orderId,
+            @RequestParam(required = false) ReservationStatus status,
+            @RequestParam(defaultValue = "false") boolean overdue, // ACTIVE and past expiresAt
+            @RequestParam(required = false) Instant from,          // createdAt, inclusive
+            @RequestParam(required = false) Instant to,            // createdAt, exclusive
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "createdAt") String sortBy,
+            @RequestParam(defaultValue = "desc") String sortDir) {
+
+        PageRequest pageable = buildPage(sortDir, sortBy, page, size);
+
+        Page<StockReservationResponse> result = stockService
+                .searchReservations(currentStoreId(jwt.getSubject()), productId, orderId, status, overdue, from, to, pageable)
+                .map(stockMapper::toResponse);
+        return new PagedResult<>(result.getContent(), result.getTotalElements(),
+                result.getNumber(), result.getSize());
+    }
+
+    private PageRequest buildPage(String sortDir, String sortBy, int page, int size) {
+        Sort.Direction dir = "asc".equalsIgnoreCase(sortDir) ? Sort.Direction.ASC : Sort.Direction.DESC;
+        // "id" is a tie-breaker so pages stay stable when createdAt values are equal
+        Sort sort = Sort.by(dir, sortBy).and(Sort.by(Sort.Direction.DESC, "id"));
+        PageRequest pageable = PageRequest.of(Math.max(page, 0), Math.min(Math.max(size, 1), MAX_PAGE_SIZE), sort);
+        return pageable;
+    }
+
+    @Operation(summary = "Release an expired, unresolved hold and return its units to available stock")
+    @PostMapping("reservations/{id}/release")
+    StockReservationResponse releaseReservation(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id) {
+        return stockMapper.toResponse(stockService.releaseReservation(currentStoreId(jwt.getSubject()), id));
     }
 }

@@ -48,7 +48,7 @@ public class PricingServiceImpl implements PricingService {
                     orderMapper.fromPriceItemsResponse(pricesResponse.items());
 
             order.setItems(items);
-            order.setFinalTotal(pricesResponse.finalTotal());
+            order.setFinalTotal(pricesResponse.finalTotal().add(order.getDeliveryFee()));
             order.setTotalDiscount(pricesResponse.totalDiscount());
             order.setOriginalTotal(pricesResponse.originalTotal());
             log.debug("order after prices populated: {}", order);

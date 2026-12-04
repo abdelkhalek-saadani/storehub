@@ -10,7 +10,7 @@ import {
   SlotOverrideRequest,
   SlotReservation,
 } from './models';
-import {ConfigService} from '@core/ConfigService';
+import { ConfigService } from '@core/ConfigService';
 
 @Injectable({ providedIn: 'root' })
 export class SlotsService {
@@ -52,5 +52,11 @@ export class SlotsService {
     if (q.from) params = params.set('from', q.from);
     if (q.to) params = params.set('to', q.to);
     return this.http.get<PagedResult<SlotReservation>>(`${this.api}/slot-reservations`, { params });
+  }
+
+  getSlot(id: string): Observable<DeliverySlot> {
+    return this.http.get<DeliverySlot>(
+      `${this.config.get().catalogApiUrl}/api/delivery-slots/${id}`,
+    );
   }
 }

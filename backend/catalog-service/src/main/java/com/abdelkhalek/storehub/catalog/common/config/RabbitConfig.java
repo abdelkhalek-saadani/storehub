@@ -27,7 +27,9 @@ public class RabbitConfig {
             new QueueDef("items.released.queue", "items.released"),
             new QueueDef("slot.released.queue", "slot.released"),
             new QueueDef("inventory.order.created.queue", "order.created"),
-            new QueueDef("slot.order.created.queue", "order.created")
+            new QueueDef("slot.order.created.queue", "order.created"),
+            new QueueDef("inventory.order.shipped.queue", "order.shipped"),
+            new QueueDef("slot.order.shipped.queue", "order.shipped")
     );
 
     private record QueueDef(String queueName, String routingKey) {}

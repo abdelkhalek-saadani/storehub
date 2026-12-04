@@ -55,6 +55,7 @@ public class SecurityConfig {
                         .pathMatchers("/api/orders/**").hasRole("CUSTOMER")
                         .pathMatchers("/api/cart/**").permitAll()
                         .pathMatchers("/api/stores/*/employees/**").hasRole(MembershipRole.STORE_OWNER.name())
+                        .pathMatchers("/api/admin/**").hasRole(MembershipRole.STORE_OWNER.name())
                         .anyExchange().authenticated()
                 )
                 .oauth2ResourceServer(oauth2 -> oauth2

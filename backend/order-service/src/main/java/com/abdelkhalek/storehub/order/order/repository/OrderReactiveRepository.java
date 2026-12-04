@@ -11,6 +11,9 @@ public interface OrderReactiveRepository extends ReactiveCrudRepository<OrderEnt
 
     Mono<OrderEntity> findByPaymentOrderId(String paymentOrderId);
 
+    Mono<OrderEntity> findByIdAndStoreId(UUID orderId, UUID storeId);
 
     Mono<OrderEntity> findByIdAndEmail(UUID orderId, String email);
+
+
 }

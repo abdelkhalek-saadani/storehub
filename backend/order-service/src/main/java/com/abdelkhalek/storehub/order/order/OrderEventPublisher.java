@@ -4,6 +4,7 @@ package com.abdelkhalek.storehub.order.order;
 import com.abdelkhalek.storehub.order.common.config.StorehubProperties;
 import com.abdelkhalek.storehub.order.order.event.ItemsReleaseEvent;
 import com.abdelkhalek.storehub.order.order.event.OrderCreateEvent;
+import com.abdelkhalek.storehub.order.order.event.OrderShippedEvent;
 import com.abdelkhalek.storehub.order.order.event.SlotReleaseEvent;
 import com.abdelkhalek.storehub.order.order.models.Order;
 import com.fasterxml.jackson.core.JsonProcessingException;
@@ -39,7 +40,7 @@ public class OrderEventPublisher {
             return Mono.error(e);
         }
 
-        log.debug("Publishing items release event to RabbitMQ: {}, Bytes: {}", event, payload);
+        log.debug("Publishing items release(request) event to RabbitMQ: {}, Bytes: {}", event, payload);
         return sender.send(Mono.just(new OutboundMessage(props.rabbit().exchange(), "items.released",
                 payload)));
     }
@@ -52,7 +53,7 @@ public class OrderEventPublisher {
         } catch (JsonProcessingException e) {
             return Mono.error(e);
         }
-        log.debug("Publishing slot release event to RabbitMQ: {}, Bytes: {}", event, payload);
+        log.debug("Publishing slot release(request) event to RabbitMQ: {}, Bytes: {}", event, payload);
         return sender.send(Mono.just(new OutboundMessage(props.rabbit().exchange(), "slot.released",
                 payload)));
     }
@@ -67,6 +68,19 @@ public class OrderEventPublisher {
         }
         log.debug("Publishing order create event to RabbitMQ: {}, Bytes: {}", event, payload);
         return sender.send(Mono.just(new OutboundMessage(props.rabbit().exchange(), "order.created",
+                payload)));
+    }
+
+    public Mono<Void> orderShipped(Order order) {
+        var event = new OrderShippedEvent(order.getId());
+        byte[] payload;
+        try {
+            payload = objectMapper.writeValueAsBytes(event);
+        } catch (JsonProcessingException e) {
+            return Mono.error(e);
+        }
+        log.debug("Publishing order shipped event to RabbitMQ: {}, Bytes: {}", event, payload);
+        return sender.send(Mono.just(new OutboundMessage(props.rabbit().exchange(), "order.shipped",
                 payload)));
     }
 }

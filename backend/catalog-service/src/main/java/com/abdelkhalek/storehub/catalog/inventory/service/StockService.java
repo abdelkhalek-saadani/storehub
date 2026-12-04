@@ -239,15 +239,16 @@ public class StockService {
      * Called when order-service consumes PaymentSucceeded.
      */
     @Transactional
-    public void confirmForOrder(UUID storeId, UUID orderId) {
+    public void confirmForOrder(UUID orderId) {
         List<Reservation> active = reservationRepository
                 .findByOrderIdAndStatus(orderId, ReservationStatus.ACTIVE);
 
+
         if (active.isEmpty()) {
             throw new NoReservationsForSuchOrderException(
-                    "No active reservation found for order " + orderId + " in store " + storeId);
+                    "No active reservation found for order " + orderId );
         }
-
+        UUID storeId = active.getFirst().getStoreId();
         for (Reservation reservation : active) {
             StockEntity stockEntity = stockRepository
                     .findByStoreIdAndProductId(storeId, reservation.getProductId())

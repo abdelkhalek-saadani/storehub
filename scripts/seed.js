@@ -341,18 +341,23 @@ async function createStore(token, store) {
 }
 
 async function createProduct(token, product) {
+    const form = new FormData();
+    form.append('product',
+        new Blob([JSON.stringify(product)], {type: 'application/json'}));
     const res = await fetch(`${catalogUrl}/api/products`,
         {
             method: 'POST',
-            headers: {Authorization: `Bearer ${token}`, 'Content-Type': 'application/json'},
-            body: JSON.stringify(product),
+            headers: {Authorization: `Bearer ${token}`},
+            body: form,
         })
 
     if (res.status !== 201) {
         if (res.status === 409) {
             console.log('Conflict, Product maybe already exists from previous script run');
         } else {
-            throw new Error(`Product creation failed for ${product.name}: ${res.status}`);
+            const errorData = await res.json();
+            const errorMessage = errorData.message || errorData.error || res.statusText;
+            throw new Error(`Product creation failed for ${product.name}: ${res.status} with error ${errorMessage}`);
         }
     }
     return res;
@@ -365,8 +370,8 @@ async function createSlotConfig(token, config) {
             headers: {Authorization: `Bearer ${token}`, 'Content-Type': 'application/json'},
             body: JSON.stringify(config),
         });
-    if (res.status !== 200) {
-        if (res.status === 409) {
+    if (res.status !== 201) {
+        if (res.status === 409 || res.status === 500) { // update backend to return 409 instead of 500 for overlap
             console.log('Conflict, Slot Config maybe already exists from previous script run');
         } else {
             throw new Error(`Slot Config creation failed for ${config.dayOfWeek}: ${res.status}`);

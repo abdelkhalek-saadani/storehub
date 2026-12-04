@@ -8,6 +8,7 @@ import com.abdelkhalek.storehub.catalog.slot.repository.DeliverySlotRepository;
 import com.abdelkhalek.storehub.catalog.slot.repository.SlotReservationRepository;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.config.web.server.SecurityWebFiltersOrder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -80,10 +81,9 @@ public class SlotBookingService {
      * <b>Note: </b>Not used in the codebase yet, will be wired to order shipped event
      */
     @Transactional
-    public void confirmReservation(UUID storeId, UUID reservationId, UUID orderId) {
-        SlotReservation reservation = slotReservationRepository.findByIdAndStoreId(reservationId,
-                        storeId)
-                .orElseThrow(() -> new EntityNotFoundException("Reservation not found: " + reservationId));
+    public void confirmReservation(UUID orderId) {
+        SlotReservation reservation = slotReservationRepository.findByOrderId(orderId)
+                .orElseThrow(() -> new EntityNotFoundException("Reservation not found for order : " + orderId));
 
         if (reservation.getStatus() != SlotReservation.Status.RESERVED) {
             throw new SlotUnavailableException("Reservation is not in a confirmable state");

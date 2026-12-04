@@ -18,6 +18,27 @@ docker run -e SPRING_PROFILES_ACTIVE=e2e --env-file .env --network host --name o
 This assumes RabbitMQ is running on `5672`/`15672`, Postgres is running on `5432`, and Keycloak is reachable at
 `http://auth-server:8088`.
 
+## Development
+To start the project with the `compose.dev.yml` environment, export these env variables
+```shell 
+export SERVER_PORT="8090"
+export SPRING_R2DBC_URL="r2dbc:postgresql://localhost:5090/order_db"
+export SPRING_R2DBC_USERNAME="order"
+export SPRING_R2DBC_PASSWORD="order"
+export SPRING_RABBITMQ_HOST="localhost"
+export CATALOG_BASE_URL="http://localhost:8100"
+export PAYMENT_BASE_URL="http://localhost:8200"
+export KC_BASE_URL="http://auth-server:8088"
+export SPRING_PROFILES_ACTIVE="health"
+export FRONTEND_URL="http://localhost:4200"  
+export ORDER_INTERNAL_SECRET="**********"    
+export KC_ADMIN_CLIENT_SECRET="**********"
+```
+then start the project
+```shell
+mvn spring-boot:run
+```
+
 ## Authentication & Authorization
 
 Auth is JWT-based. Store owner endpoints are protected with the `STORE_OWNER` role, while inter-service endpoints

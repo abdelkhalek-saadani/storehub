@@ -1,6 +1,7 @@
 package com.abdelkhalek.storehub.catalog.inventory;
 
 import com.abdelkhalek.storehub.catalog.inventory.event.ItemsReleaseEvent;
+import com.abdelkhalek.storehub.catalog.inventory.event.OrderShippedEvent;
 import com.abdelkhalek.storehub.catalog.shared.event.OrderCreateEvent;
 import com.abdelkhalek.storehub.catalog.inventory.service.ReservationService;
 import com.abdelkhalek.storehub.catalog.inventory.service.StockService;
@@ -27,6 +28,12 @@ public class InventoryEventListener {
     public void handleOrderCreated(OrderCreateEvent event) {
         log.debug("Received OrderCreated event: {}", event);
         reservationService.setReservationsOrderId(event.inventoryRetainIds(), event.orderId());
+    }
+
+    @RabbitListener(queues = "inventory.order.shipped.queue")
+    public void handleOrderShipped(OrderShippedEvent event) {
+        log.debug("Received OrderShipped event: {}", event);
+        stockService.confirmForOrder(event.orderId());
     }
 
 }

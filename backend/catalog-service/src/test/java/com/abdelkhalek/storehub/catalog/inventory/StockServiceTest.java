@@ -299,7 +299,7 @@ class StockServiceTest {
         when(stockMapper.toDomain(entity)).thenReturn(stock);
 
         Instant before = Instant.now();
-        stockService.confirmForOrder(storeId, orderId);
+        stockService.confirmForOrder( orderId);
         Instant after = Instant.now();
 
         assertThat(stock.getQuantityOnHand()).isEqualTo(initialQtyOnHand - reservationQty);   // 10 - 3
@@ -321,7 +321,7 @@ class StockServiceTest {
         when(reservationRepository.findByOrderIdAndStatus(orderId, ReservationStatus.ACTIVE))
                 .thenReturn(List.of());
 
-        assertThatThrownBy(() -> stockService.confirmForOrder(storeId, orderId))
+        assertThatThrownBy(() -> stockService.confirmForOrder( orderId))
                 .isInstanceOf(NoReservationsForSuchOrderException.class);
 
         verifyNoInteractions(stockMovementRepository);

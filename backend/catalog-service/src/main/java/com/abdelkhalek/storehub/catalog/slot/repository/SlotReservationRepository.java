@@ -12,7 +12,7 @@ import java.util.UUID;
 
 public interface SlotReservationRepository extends JpaRepository<SlotReservation, UUID>, JpaSpecificationExecutor<SlotReservation> {
 
-    Optional<SlotReservation> findByIdAndStoreId(UUID id, UUID storeId);
+    Optional<SlotReservation> findByOrderId(UUID orderId);
 
 
     List<SlotReservation> findByStatusAndExpiresAtBefore(

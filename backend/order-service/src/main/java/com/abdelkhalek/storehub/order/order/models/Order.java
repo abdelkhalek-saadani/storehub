@@ -19,7 +19,7 @@ public class Order {
     String email;
     UUID storeId;
     BigDecimal originalTotal;
-    BigDecimal finalTotal;
+    BigDecimal finalTotal;  // sum of items * qty with discounts applied, plus the delivery fee
     BigDecimal totalDiscount;
     List<OrderItem> items;
 

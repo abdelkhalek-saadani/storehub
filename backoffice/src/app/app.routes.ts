@@ -49,6 +49,11 @@ export const routes: Routes = [
           import('./routes/stock-reservations/list').then((m) => m.StockReservationsList),
         data: { title: 'Stock reservations' },
       },
+      {
+        path: 'orders',
+        loadComponent: () => import('./routes/orders/list').then((m) => m.OrdersList),
+        data: { title: 'Orders' },
+      },
     ],
   },
   {

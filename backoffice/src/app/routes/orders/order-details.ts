@@ -8,6 +8,7 @@ import { ACTION_LABELS, STATUS_GROUPS, STATUS_LABELS } from './models';
 import { OrdersService } from './service';
 import { SlotsService } from '../slots/service';
 import { timeOf } from '../slots/models';
+import { RouterLink } from '@angular/router';
 
 export interface OrderDetailsData {
   id: string;
@@ -23,6 +24,7 @@ export interface OrderDetailsData {
     MatDialogModule,
     MatButtonModule,
     MatProgressBarModule,
+    RouterLink,
   ],
   template: `
     <h2 mat-dialog-title>
@@ -147,6 +149,16 @@ export interface OrderDetailsData {
     <mat-dialog-actions align="end">
       <button mat-button mat-dialog-close>Close</button>
       @if (detail(); as o) {
+        @if (o.paymentId) {
+          <a
+            mat-button
+            mat-dialog-close
+            [routerLink]="['/payments']"
+            [queryParams]="{ q: o.paymentId }"
+          >
+            View payment
+          </a>
+        }
         @for (a of o.actions; track a) {
           <button mat-flat-button [mat-dialog-close]="a">{{ actionLabels[a] }}</button>
         }

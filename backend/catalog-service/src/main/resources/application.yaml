@@ -1,7 +1,7 @@
 spring:
   application:
     name: catalog
-    cors.allowed-origins: ${FRONTEND_URL:http://localhost:4200}
+    cors.allowed-origins: ${FRONTEND_URL:http://localhost:4200},${BACKOFFICE_URL:http://localhost:4300}
   datasource:
     url: jdbc:postgresql://localhost:5432/catalog_db
     username: ${DB_USERNAME:postgres}

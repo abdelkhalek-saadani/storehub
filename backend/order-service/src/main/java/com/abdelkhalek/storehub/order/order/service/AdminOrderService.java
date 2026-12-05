@@ -53,7 +53,7 @@ public class AdminOrderService {
                                 .flatMap((orderEventPublisher::orderShipped))
                                 .thenReturn(order);
                         case DELIVER -> orderStatusService.updateStatus(order, OrderStatus.DELIVERED);
-                        case CANCEL -> orderService.cancelOrder(orderId)
+                        case CANCEL -> orderService.cancelOrder(order)
                                 .thenReturn(order);
                     };
                 })

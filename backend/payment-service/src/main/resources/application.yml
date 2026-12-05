@@ -1,6 +1,7 @@
 spring:
   application:
     name: Payment Service
+    cors.allowed-origins: ${FRONTEND_URL:http://localhost:4200},${BACKOFFICE_URL:http://localhost:4300}
   datasource:
     url: jdbc:postgresql://localhost:5432/payment_db
     username: payment_user
@@ -47,6 +48,7 @@ server:
 
 storehub:
   rabbit.exchange: storehub.exchange
+  order-base-url: ${ORDER_BASE_URL:http://localhost:8090}
 
 paypal:
   base-url: https://api.sandbox.paypal.com

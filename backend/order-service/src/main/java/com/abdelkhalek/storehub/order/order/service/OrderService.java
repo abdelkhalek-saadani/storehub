@@ -135,7 +135,7 @@ public class OrderService {
 
     }
 
-    private Mono<OrderCancelResponse> cancelOrder(Order order) {
+    public Mono<OrderCancelResponse> cancelOrder(Order order) {
         if (order.getStatus().equals(OrderStatus.VOID_REQUESTED))
             return Mono.just(new OrderCancelResponse(order.getId(),
                     order.getPaymentId(),

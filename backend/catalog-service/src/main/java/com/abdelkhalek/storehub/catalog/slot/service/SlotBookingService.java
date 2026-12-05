@@ -78,7 +78,7 @@ public class SlotBookingService {
     }
 
     /**
-     * <b>Note: </b>Not used in the codebase yet, will be wired to order shipped event
+     * Called on Order Shipped Event
      */
     @Transactional
     public void confirmReservation(UUID orderId) {

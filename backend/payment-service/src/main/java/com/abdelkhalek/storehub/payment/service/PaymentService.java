@@ -66,7 +66,7 @@ public class PaymentService {
 
 
     @Transactional
-    public PaymentResponse createPayment(UUID orderId, UUID customerId, BigDecimal amount) {
+    public PaymentResponse createPayment(UUID orderId,UUID storeId, UUID customerId, BigDecimal amount) {
         Optional<PaymentEntity> existing = paymentRepository.findByOrderId(orderId);
         if (existing.isPresent()) {
             log.warn("Payment already exists for order: {}, returning existing payment: {}",
@@ -81,6 +81,7 @@ public class PaymentService {
 
             PaymentEntity paymentEntity = PaymentEntity.builder()
                     .orderId(orderId)
+                    .storeId(storeId)
                     .customerId(customerId)
                     .amount(amount)
                     .approvalUrl(paypalOrder.getApprovalUrl())
@@ -132,14 +133,37 @@ public class PaymentService {
     }
 
     @Transactional
+    public PaymentResponse voidAuthorization(String authorizationId, String by) {
+        try {
+            log.info("Voiding authorization: {}", authorizationId);
+
+            String paypalStatus = payPalService.voidAuthorizedPayment(authorizationId);
+            log.debug("PayPal void response status: {}", paypalStatus);
+
+            PaymentEntity payment = updateStatus(ResourceType.AUTHORIZATION, authorizationId,
+                    PaymentStatus.CANCEL_PENDING, by);
+
+            return paymentMapper.fromEntityToResponse(payment, "Void requested, status updates when webhook is processed");
+        } catch (PayPalApiException e) {
+            log.error("Failed to void authorization: {}", authorizationId, e);
+            throw new PaymentServiceException("Failed to void authorization", e);
+        }
+    }
+
+    @Transactional
     public PaymentResponse refundCapture(String captureId) {
+        return refundCapture(captureId, "SYSTEM");
+    }
+
+    @Transactional
+    public PaymentResponse refundCapture(String captureId, String by) {
         try {
             log.info("Refunding capture: {}", captureId);
 
             String refundId = payPalService.refundCapture(captureId);
 
             PaymentEntity payment = setRefundId(ResourceType.CAPTURE, captureId, refundId);
-            payment = updateStatus(payment, PaymentStatus.REFUND_PENDING);
+            payment = updateStatus(payment, PaymentStatus.REFUND_PENDING, by);
 
             return paymentMapper.fromEntityToResponse(payment, "Refund request accepted, processing...");
         } catch (PaymentNotFoundException e) {
@@ -152,6 +176,11 @@ public class PaymentService {
 
     @Transactional
     public PaymentResponse captureAuthorization(String authorizationId) {
+        return captureAuthorization(authorizationId, "SYSTEM");
+    }
+
+    @Transactional
+    public PaymentResponse captureAuthorization(String authorizationId, String ownerId) {
         try {
             log.info("Capturing authorization: {}", authorizationId);
 
@@ -159,7 +188,7 @@ public class PaymentService {
             log.debug("PayPal capture id: {}", captureId);
 
             PaymentEntity payment = setCaptureId(ResourceType.AUTHORIZATION, authorizationId, captureId);
-            payment = updateStatus(payment, PaymentStatus.CAPTURE_PENDING);
+            payment = updateStatus(payment, PaymentStatus.CAPTURE_PENDING, ownerId);
 
             return paymentMapper.fromEntityToResponse(payment,
                     "Capture requested, status will get updated when the webhook is processed");
@@ -201,12 +230,23 @@ public class PaymentService {
 
     @Transactional
     public PaymentEntity updateStatus(ResourceType resourceType, String resourceId, PaymentStatus newStatus) {
+        return updateStatus(resourceType, resourceId, newStatus, "SYSTEM");
+    }
+
+    @Transactional
+    public PaymentEntity updateStatus(ResourceType resourceType, String resourceId, PaymentStatus newStatus,
+                                      String by) {
         PaymentEntity payment = findPaymentByResource(resourceType, resourceId);
-        return updateStatus(payment, newStatus);
+        return updateStatus(payment, newStatus, by);
     }
 
     @Transactional
     public PaymentEntity updateStatus(PaymentEntity paymentEntity, PaymentStatus newStatus) {
+        return updateStatus(paymentEntity, newStatus, "SYSTEM");
+    }
+
+    @Transactional
+    public PaymentEntity updateStatus(PaymentEntity paymentEntity, PaymentStatus newStatus, String by) {
         log.debug("Updating payment status - PaymentId: {}, NewStatus: {}", paymentEntity.getId(), newStatus);
 
         PaymentStatus oldStatus = paymentEntity.getStatus();
@@ -222,14 +262,13 @@ public class PaymentService {
 
         PaymentEntity savedPayment = paymentRepository.save(paymentEntity);
 
-        createAuditRecord(paymentEntity.getId(), oldStatus, newStatus, "Status updated");
+        createAuditRecord(paymentEntity.getId(), oldStatus, newStatus,by, "Status updated");
 
         log.debug("Payment status updated successfully - PaymentId: {}, OldStatus: {}, NewStatus: {}",
                 paymentEntity.getId(), oldStatus, newStatus);
 
         return savedPayment;
     }
-
 
     public PaymentEntity setAuthorizationId(PaymentEntity payment, String authorizationId) {
         log.debug("Setting payment authorization id {}", authorizationId);
@@ -324,7 +363,16 @@ public class PaymentService {
         };
     }
 
-    private void createAuditRecord(UUID paymentId, PaymentStatus oldStatus, PaymentStatus newStatus, String description) {
+    /**
+     *
+     * @param paymentId
+     * @param oldStatus
+     * @param newStatus
+     * @param createdBy owner id if performed by user or SYSTEM otherwise
+     * @param description
+     */
+    private void createAuditRecord(UUID paymentId, PaymentStatus oldStatus, PaymentStatus newStatus,
+                                   String createdBy, String description) {
         try {
             PaymentAuditEntity auditEntity = PaymentAuditEntity.builder()
                     .paymentId(paymentId)
@@ -332,7 +380,7 @@ public class PaymentService {
                     .newStatus(newStatus)
                     .reason(description)
                     .timestamp(LocalDateTime.now())
-                    .createdBy("SYSTEM")
+                    .createdBy(createdBy)
                     .build();
 
             paymentAuditRepository.save(auditEntity);
@@ -341,6 +389,9 @@ public class PaymentService {
             log.error("Failed to create audit record for payment: {}", paymentId, e);
             // Don't throw exception here as audit failure shouldn't break main flow
         }
+    }
+    private void createAuditRecord(UUID paymentId, PaymentStatus oldStatus, PaymentStatus newStatus, String description) {
+        createAuditRecord(paymentId, oldStatus, newStatus, "SYSTEM", description);
     }
 
     // Query methods for retrieving payments

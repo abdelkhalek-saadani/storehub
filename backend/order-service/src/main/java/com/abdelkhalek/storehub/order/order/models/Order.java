@@ -32,7 +32,8 @@ public class Order {
 
     UUID slotId;
 
-    BigDecimal deliveryFee;
+    @Builder.Default
+    BigDecimal deliveryFee = BigDecimal.TEN;
 
     UUID slotRetainId;
     List<UUID> inventoryRetainIds;

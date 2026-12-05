@@ -6,6 +6,29 @@ authorization, void, capture, and refund.
 
 Uses `RestClient` to communicate with PayPal, with JWT-based auth.
 
+## Development
+To start the project with the `compose.dev.yml` environment, export these env variables
+```shell 
+export SERVER_PORT=8200 \
+SPRING_DATASOURCE_URL="jdbc:postgresql://localhost:5200/payment_db" \
+SPRING_DATASOURCE_USERNAME=payment \
+SPRING_DATASOURCE_PASSWORD=payment \
+SPRING_RABBITMQ_HOST=localhost \
+SPRING_CORS_ALLOWED_ORIGINS="http://localhost:4200,http://localhost:4300" \
+STOREHUB_ORDER_URL=http://localhost:8090 \
+PAYPAL_BASE_URL="https://api.sandbox.paypal.com" \
+SPRING_PROFILES_ACTIVE=health \
+KC_BASE_URL="${KC_URL:-http://auth-server:8088}" \
+PAYPAL_CLIENT_ID="AaYcr5NvkOxKC4Kuxw927ADzt0eRO-9y3hFykTSAr1S0z_CKuWVXy5XHqhoP-S4aVY3EevLma1pH61E_" \
+PAYPAL_CLIENT_SECRET="EFE4CyfVMKCfq_sspIXw2FttlAzuG-nP3hQbAQRlUyNKxc_1FNUJ7SaPvciu8vUIgjFllOH4lBO9s4y_" \
+PAYPAL_WEBHOOK_ID="772362731Y492950G"
+
+```
+then start the project
+```shell
+mvn spring-boot:run
+```
+
 ## Events Published
 
 - **Payment Status Updated**: notifies consumers of payment status changes.

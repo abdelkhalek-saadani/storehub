@@ -85,7 +85,7 @@ public class OrderCreationService {
         return pricingService.calculateOrderTotals(order)
                 .onErrorResume(e -> {
                     log.error("Error calculating order totals: {}", e.getClass().getSimpleName());
-                    return Mono.error(new OrderCalculationException("Failed to calculate order totals"));
+                    return Mono.error(new OrderCalculationException("Failed to calculate order totals", e));
                 });
     }
 

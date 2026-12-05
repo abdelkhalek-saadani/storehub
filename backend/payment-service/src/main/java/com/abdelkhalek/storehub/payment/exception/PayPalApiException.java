@@ -5,4 +5,8 @@ public class PayPalApiException extends RuntimeException {
         super(message);
     }
 
+    public boolean hasIssue(String issue) {
+        return getMessage() != null && getMessage().contains("\"" + issue + "\"");
+    }
+
 }

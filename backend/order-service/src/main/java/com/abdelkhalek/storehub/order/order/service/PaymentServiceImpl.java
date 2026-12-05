@@ -25,6 +25,7 @@ public class PaymentServiceImpl implements PaymentService {
     public Mono<PaymentResponse> getPaymentApprovalLink(Order order) {
         boolean ownerIsGuest = order.getGuestId() != null;
         PaymentRequest paymentRequest = new PaymentRequest(
+                order.getStoreId(),
                 order.getId(),
                 ownerIsGuest ? order.getGuestId() : order.getUserId(),
                 order.getFinalTotal());

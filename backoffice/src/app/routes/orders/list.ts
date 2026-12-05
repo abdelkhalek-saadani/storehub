@@ -39,6 +39,7 @@ import {
 } from './models';
 import { OrdersService } from './service';
 import { TypedCellDef } from '../inventory/directives/TypedCellDef';
+import { CopyText } from './copy-text/copy-text';
 
 const REFRESH_MS = 30_000;
 
@@ -59,6 +60,7 @@ const REFRESH_MS = 30_000;
     MatDialogModule,
     MatProgressBarModule,
     TypedCellDef,
+    CopyText,
   ],
   template: `
     <div class="header">
@@ -121,7 +123,9 @@ const REFRESH_MS = 30_000;
 
         <ng-container matColumnDef="order">
           <th mat-header-cell *matHeaderCellDef>Order</th>
-          <td mat-cell *matCellDef="let o" [title]="o.id">#{{ o.id.slice(0, 8) }}</td>
+          <td mat-cell *matCellDef="let o" [title]="o.id">
+            <app-copy-text [text]="o.id" />
+          </td>
         </ng-container>
 
         <ng-container matColumnDef="customer">
@@ -149,25 +153,27 @@ const REFRESH_MS = 30_000;
         <ng-container matColumnDef="actions">
           <th mat-header-cell *matHeaderCellDef></th>
           <td mat-cell *matCellDef="let o; dataSource: rows()" class="actions">
-            <button
-              mat-icon-button
-              aria-label="View details"
-              title="View details"
-              (click)="openDetails(o)"
-            >
-              <mat-icon>visibility</mat-icon>
-            </button>
-            @for (a of o.actions; track a) {
+            <div class="flex items-center">
               <button
                 mat-icon-button
-                [attr.aria-label]="actionLabels[a]"
-                [title]="actionLabels[a]"
-                [disabled]="busyId() === o.id"
-                (click)="perform(o.id, a)"
+                aria-label="View details"
+                title="View details"
+                (click)="openDetails(o)"
               >
-                <mat-icon>{{ actionIcons[a] }}</mat-icon>
+                <mat-icon>visibility</mat-icon>
               </button>
-            }
+              @for (a of o.actions; track a) {
+                <button
+                  mat-icon-button
+                  [attr.aria-label]="actionLabels[a]"
+                  [title]="actionLabels[a]"
+                  [disabled]="busyId() === o.id"
+                  (click)="perform(o.id, a)"
+                >
+                  <mat-icon>{{ actionIcons[a] }}</mat-icon>
+                </button>
+              }
+            </div>
           </td>
         </ng-container>
 
@@ -314,7 +320,7 @@ export class OrdersList {
 
   readonly res = rxResource({
     params: () => this.query(),
-    stream: ({ params }) => this.service.list(params),
+    stream: ({ params }) => this.service.list(params).pipe(tap((list) => console.log(list))),
   });
 
   // Keep showing the last loaded page while the next one (or a refresh) loads

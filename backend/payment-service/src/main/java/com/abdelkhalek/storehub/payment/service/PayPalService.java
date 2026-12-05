@@ -1,6 +1,7 @@
 package com.abdelkhalek.storehub.payment.service;
 
 import com.abdelkhalek.storehub.payment.dto.paypal.*;
+import com.abdelkhalek.storehub.payment.webhook.WebhookHandler;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -11,6 +12,7 @@ import com.abdelkhalek.storehub.payment.dto.PayPalOrderResponse;
 import com.abdelkhalek.storehub.payment.exception.PayPalApiException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
@@ -110,18 +112,31 @@ public class PayPalService {
     }
 
     public AuthorizePaypalOrderResponse authorizeOrder(String orderId) {
-        PayPalAuthorizeResponse response = restClient.post()
-                .uri("/v2/checkout/orders/{orderId}/authorize", orderId)
-                .header("Content-Type", "application/json")
+        try {
+            PayPalAuthorizeResponse response = restClient.post()
+                    .uri("/v2/checkout/orders/{orderId}/authorize", orderId)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .header("PayPal-Request-Id", "authorize-" + orderId) // makes retries idempotent
+                    .retrieve()
+                    .body(PayPalAuthorizeResponse.class);
+
+            return extractAuthorizationResponse(response);
+        } catch (PayPalApiException e) {
+            if (!e.hasIssue("ORDER_ALREADY_AUTHORIZED")) {
+                throw e;
+            }
+            log.info("Order {} already authorized, fetching existing authorization", orderId);
+            return getExistingAuthorization(orderId);
+        }
+    }
+
+    private AuthorizePaypalOrderResponse getExistingAuthorization(String orderId) {
+        PayPalAuthorizeResponse order = restClient.get()
+                .uri("/v2/checkout/orders/{orderId}", orderId)
                 .retrieve()
                 .body(PayPalAuthorizeResponse.class);
 
-        if (response == null) {
-            throw new PayPalApiException("PayPal returned an empty authorize response");
-        }
-
-        log.debug("PayPal authorize response: {}", response);
-        return extractAuthorizationResponse(response);
+        return extractAuthorizationResponse(order);
     }
 
     public boolean verifyWebhook(String payload, String transmissionId, String certUrl,
@@ -195,6 +210,9 @@ public class PayPalService {
     }
 
     private AuthorizePaypalOrderResponse extractAuthorizationResponse(PayPalAuthorizeResponse response) {
+        if (response == null) {
+            throw new PayPalApiException("PayPal returned an empty response");
+        }
         return response.purchaseUnits().stream()
                 .findFirst()
                 .map((PayPalAuthorizeResponse

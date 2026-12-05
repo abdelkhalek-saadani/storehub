@@ -13,7 +13,9 @@ public record AdminOrderDetail(UUID id, LocalDateTime createdAt, LocalDateTime u
                                BigDecimal originalTotal, BigDecimal totalDiscount,
                                BigDecimal deliveryFee, BigDecimal finalTotal,
                                AddressDto deliveryAddress, String billingAddress, UUID slotId,
-                               String paymentOrderId, List<AdminOrderItem> items,
+                               String paymentOrderId, // The id of PayPal generated order
+                               UUID paymentId, // The id of generated payment record in payment-svc
+                               List<AdminOrderItem> items,
                                List<AdminOrderAction> actions) {
     public static AdminOrderDetail from(Order o) {
         List<AdminOrderItem> items = o.getItems() == null ? List.of()
@@ -21,7 +23,7 @@ public record AdminOrderDetail(UUID id, LocalDateTime createdAt, LocalDateTime u
         return new AdminOrderDetail(o.getId(), o.getCreatedAt(), o.getUpdatedAt(), o.getEmail(),
                 o.getGuestId() != null, o.getStatus() == null ? null : o.getStatus().name(),
                 o.getOriginalTotal(), o.getTotalDiscount(), o.getDeliveryFee(), o.getFinalTotal(),
-                o.getDeliveryAddress(), o.getBillingAddress(),o.getSlotId(), o.getPaymentOrderId(), items,
+                o.getDeliveryAddress(), o.getBillingAddress(),o.getSlotId(), o.getPaymentOrderId(),o.getPaymentId(), items,
                 AdminOrderAction.availableFor(o.getStatus()));
     }
 }

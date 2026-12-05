@@ -1,5 +1,6 @@
 {
   "kcUrl": "http://auth-server:8088",
   "orderApiUrl": "http://localhost:8090",
-  "catalogApiUrl": "http://localhost:8100"
+  "catalogApiUrl": "http://localhost:8100",
+  "paymentApiUrl": "http://localhost:8200"
 }

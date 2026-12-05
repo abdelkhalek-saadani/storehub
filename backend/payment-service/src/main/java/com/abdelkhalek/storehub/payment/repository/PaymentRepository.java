@@ -22,5 +22,6 @@ public interface PaymentRepository extends JpaRepository<PaymentEntity, UUID>, J
     Optional<PaymentEntity> findByOrderId(UUID orderId);
     Optional<PaymentEntity> findByRefundId(String paymentId);
     Optional<PaymentEntity> findByCustomerId(UUID customerId);
+    Optional<PaymentEntity> findByIdAndStoreId(UUID id, UUID storeId);
 
 }

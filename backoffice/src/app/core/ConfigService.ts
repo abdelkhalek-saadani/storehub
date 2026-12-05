@@ -4,6 +4,7 @@ export interface AppConfig {
   kcUrl: string;
   orderApiUrl: string;
   catalogApiUrl: string;
+  paymentApiUrl: string;
 }
 
 @Injectable({ providedIn: 'root' })

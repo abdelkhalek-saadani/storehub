@@ -1,5 +1,6 @@
 {
   "kcUrl": "${KC_URL}",
   "orderApiUrl": "${ORDER_URL}",
-  "catalogApiUrl": "${CATALOG_URL}"
+  "catalogApiUrl": "${CATALOG_URL}",
+  "paymentApiUrl": "${PAYMENT_URL}"
 }

@@ -26,6 +26,8 @@ public class PaymentEntity {
     private UUID orderId;
 
 
+    private UUID storeId;
+
     private BigDecimal amount;
 
     private String approvalUrl;

@@ -7,6 +7,7 @@ import java.util.UUID;
 
 
 public record CreatePaymentRequest(
+        UUID storeId,
          UUID orderId,
          UUID customerId,
          BigDecimal amount

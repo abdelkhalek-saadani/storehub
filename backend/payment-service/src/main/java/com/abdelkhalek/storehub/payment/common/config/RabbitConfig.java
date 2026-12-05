@@ -34,10 +34,6 @@ public class RabbitConfig {
         return new TopicExchange(props.rabbit().exchange(), true, false);
     }
 
-    @Bean
-    ObjectMapper objectMapper() {
-        return new ObjectMapper().registerModule(new JavaTimeModule());
-    }
 
     private static final List<QueueDef> QUEUE_DEFS = List.of(
             new QueueDef("payment.order.shipped.queue", "order.shipped")

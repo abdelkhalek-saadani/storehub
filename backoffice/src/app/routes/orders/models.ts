@@ -58,6 +58,7 @@ export interface AdminOrderDetail {
   billingAddress: string | null;
   slotId: string | null;
   paymentOrderId: string | null;
+  paymentId: string | null;
   items: AdminOrderItem[];
   actions: OrderAction[];
 }

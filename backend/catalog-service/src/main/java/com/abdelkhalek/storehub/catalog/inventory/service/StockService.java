@@ -234,9 +234,7 @@ public class StockService {
     }
 
     /**
-     * <b>Note: </b>Not used in the codebase yet, will be wired to order shipped event
-     * <p>
-     * Called when order-service consumes PaymentSucceeded.
+     * Called on Order Shipped Event
      */
     @Transactional
     public void confirmForOrder(UUID orderId) {

@@ -83,7 +83,8 @@ class PayPalControllerIT {
                               "scope": "read write"
                             }
                         """)));
-        var request = new CreatePaymentRequest(UUID.randomUUID(), UUID.randomUUID(), new BigDecimal("49.99"));
+        var request = new CreatePaymentRequest(UUID.randomUUID(),UUID.randomUUID(), UUID.randomUUID(),
+                new BigDecimal("49.99"));
 
         mockMvc.perform(post("/api/payments/paypal")
                         .with(jwt()

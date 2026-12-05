@@ -73,6 +73,7 @@ services:
       FRONTEND_URL: ${FRONTEND_URL:-http://localhost:4200}     # This is important for CORS
       ORDER_INTERNAL_SECRET: ${ORDER_INTERNAL_SECRET:-**********} # Order internal client secret for demo only, safe to expose, rotate freely, not production secrets
       KC_ADMIN_CLIENT_SECRET: ${KC_ADMIN_CLIENT_SECRET:-**********} # Keycloak Admin client secret for demo only, safe to expose, rotate freely, not production secrets
+      SPRING_CORS_ALLOWED_ORIGINS: "${FRONTEND_URL:-http://localhost:4200},${BACKOFFICE_URL:-http://localhost:4300}"
     ports:
       - "${CATALOG_PORT:-8100}:8080"
     depends_on:
@@ -101,6 +102,7 @@ services:
   payment:
     build: ./backend/payment-service
     environment:
+      ORDER_BASE_URL: http://order:8080
       SERVER_PORT: 8080
       SPRING_DATASOURCE_URL: jdbc:postgresql://payment-db:5432/payment_db
       SPRING_DATASOURCE_USERNAME: payment
@@ -112,6 +114,7 @@ services:
       PAYPAL_CLIENT_ID: ${PAYPAL_CLIENT_ID:-AaYcr5NvkOxKC4Kuxw927ADzt0eRO-9y3hFykTSAr1S0z_CKuWVXy5XHqhoP-S4aVY3EevLma1pH61E_} # Public sandbox demo credentials, safe to expose, rotate freely, not production secrets
       PAYPAL_CLIENT_SECRET: ${PAYPAL_CLIENT_SECRET:-EFE4CyfVMKCfq_sspIXw2FttlAzuG-nP3hQbAQRlUyNKxc_1FNUJ7SaPvciu8vUIgjFllOH4lBO9s4y_} # # Public sandbox demo credentials, safe to expose, rotate freely, not production secrets
       PAYPAL_WEBHOOK_ID: ${PAYPAL_WEBHOOK_ID:-772362731Y492950G}
+      SPRING_CORS_ALLOWED_ORIGINS: "${FRONTEND_URL:-http://localhost:4200},${BACKOFFICE_URL:-http://localhost:4300}"
     healthcheck:
       test: ["CMD", "wget", "-qO-", "http://localhost:8080/actuator/health"]
       interval: 15s
@@ -155,6 +158,7 @@ services:
       FRONTEND_URL: http://localhost:${FRONTEND_PORT:-4200}     # This is important for CORS
       ORDER_INTERNAL_SECRET: ${ORDER_INTERNAL_SECRET:-**********} # Order internal client secret for demo only, safe to expose, rotate freely, not production secrets
       KC_ADMIN_CLIENT_SECRET: ${KC_ADMIN_CLIENT_SECRET:-**********} # Keycloak Admin client secret for demo only, safe to expose, rotate freely, not production secrets
+      SPRING_CORS_ALLOWED_ORIGINS: "${FRONTEND_URL:-http://localhost:4200},${BACKOFFICE_URL:-http://localhost:4300}"
     ports:
       - ${ORDER_PORT:-8090}:8080
     depends_on:

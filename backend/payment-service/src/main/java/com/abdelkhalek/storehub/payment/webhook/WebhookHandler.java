@@ -1,5 +1,6 @@
 package com.abdelkhalek.storehub.payment.webhook;
 
+import com.abdelkhalek.storehub.payment.dto.AuthorizePaypalOrderResponse;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.abdelkhalek.storehub.payment.dto.PayPalWebhookPayload;
@@ -67,6 +68,18 @@ public class WebhookHandler {
         }
     }
 
+    /* To call when authorization fails */
+    private boolean markUnprocessed(String eventId) {
+        Optional<ProcessedWebhookEventEntity> pwe = processedWebhookEventRepository.findByEventId(eventId);
+        if (pwe.isPresent()) {
+            log.debug("Marking event as unprocessed by deleting it {}", eventId);
+            processedWebhookEventRepository.deleteById(eventId);
+            return true;
+        } else {
+            return false;
+        }
+    }
+
     private WebhookEvent parseWebhookPayload(String payload) {
         try {
             PayPalWebhookPayload event = objectMapper.readValue(payload, PayPalWebhookPayload.class);
@@ -92,6 +105,8 @@ public class WebhookHandler {
             case "CHECKOUT.ORDER.APPROVED":
                 handleOrderApproved(webhookEvent);
                 break;
+            case "CHECKOUT.ORDER.COMPLETED":
+                handleAuthorizationCreated(webhookEvent);
             case "PAYMENT.AUTHORIZATION.CREATED":
                 handleAuthorizationCreated(webhookEvent);
                 break;
@@ -121,13 +136,15 @@ public class WebhookHandler {
 
         // Automatically authorize the order
         try {
+            AuthorizePaypalOrderResponse aor = payPalService.authorizeOrder(payment.getPaymentOrderId());
             paymentService.setAuthorizationId(
                     ResourceType.ID,
                     payment.getId().toString(),
-                    payPalService.authorizeOrder(payment.getPaymentOrderId()).getAuthorizationId()
+                    aor.getAuthorizationId()
             );
         } catch (Exception e) {
             log.error("Failed to auto-authorize order: {}", payment.getPaymentOrderId(), e);
+            markUnprocessed(webhookEvent.getEventId());
         }
     }
 
@@ -136,6 +153,17 @@ public class WebhookHandler {
         PaymentEntity payment = paymentService.updateStatus(
                 ResourceType.fromValue(webhookEvent.getResourceType()),
                 webhookEvent.getResourceId(),
+                PaymentStatus.AUTHORIZED
+        );
+
+        publishPaymentEvent(payment);
+    }
+
+    public void handleAuthorizationCreated(String orderId) {
+        log.debug("Performing post authorization created actions:");
+        PaymentEntity payment = paymentService.updateStatus(
+                ResourceType.fromValue("id"),
+                orderId,
                 PaymentStatus.AUTHORIZED
         );
 

@@ -22,6 +22,7 @@
     { "route": "slots", "name": "slots", "type": "link", "icon": "schedule" },
     { "route": "stock-reservations", "name": "stockReservations", "type": "link", "icon": "bookmark" },
     { "route": "orders", "name": "orders", "type": "link", "icon": "receipt_long" },
+    { "route": "payments", "name": "payments", "type": "link", "icon": "payments" },
     {
       "route": "/",
       "name": "sessions",

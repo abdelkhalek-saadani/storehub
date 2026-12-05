@@ -24,6 +24,7 @@ services:
       SPRING_DATASOURCE_PASSWORD: catalog
       SPRING_RABBITMQ_HOST: rabbitmq
       SPRING_PROFILES_ACTIVE: e2e
+      SPRING_CORS_ALLOWED_ORIGINS: "${FRONTEND_URL:-http://localhost:4200},${BACKOFFICE_URL:-http://localhost:4300}"
       KC_BASE_URL: http://${KC_HOSTNAME:-auth-server}:${KC_PORT:-8088}
       ORDER_BASE_URL: http://order:8080
       FRONTEND_URL: ${FRONTEND_URL:-http://localhost:8080}     # This important for CORS
@@ -56,10 +57,12 @@ services:
     image: ghcr.io/abdelkhalek-saadani/storehub/payment-service:${IMAGE_TAG:-e2e}
     build: ./backend/payment-service
     environment:
+      ORDER_BASE_URL: http://order:8080
       SPRING_DATASOURCE_URL: jdbc:postgresql://payment-db:5432/payment_db
       SPRING_DATASOURCE_USERNAME: payment
       SPRING_DATASOURCE_PASSWORD: payment
       SPRING_RABBITMQ_HOST: rabbitmq
+      SPRING_CORS_ALLOWED_ORIGINS: "${FRONTEND_URL:-http://localhost:4200},${BACKOFFICE_URL:-http://localhost:4300}"
       PAYPAL_BASE_URL: ${PAYPAL_BASE_URL:-http://wiremock:8080}
       SPRING_PROFILES_ACTIVE: e2e
       KC_BASE_URL: http://${KC_HOSTNAME:-auth-server}:${KC_PORT:-8088}
@@ -100,6 +103,7 @@ services:
       SPRING_R2DBC_USERNAME: order
       SPRING_R2DBC_PASSWORD: order
       SPRING_RABBITMQ_HOST: rabbitmq
+      SPRING_CORS_ALLOWED_ORIGINS: "${FRONTEND_URL:-http://localhost:4200},${BACKOFFICE_URL:-http://localhost:4300}"
       CATALOG_BASE_URL: http://catalog:8080
       PAYMENT_BASE_URL: http://payment:8080
       KC_BASE_URL: http://${KC_HOSTNAME:-auth-server}:${KC_PORT:-8088}

@@ -59,6 +59,11 @@ export const routes: Routes = [
         loadComponent: () => import('./routes/payments/payments-list').then((m) => m.PaymentsList),
         data: { title: 'Payments' },
       },
+      {
+        path: 'profile/settings',
+        loadComponent: () => import('./routes/my-profile/profile-page').then((m) => m.ProfilePage),
+        data: { title: 'My profile' },
+      },
     ],
   },
   {

@@ -185,9 +185,20 @@ CREATE TABLE public.users (
                               preferred_store_id uuid,
                               date_of_birth date,
                               gender character varying(50),
-                                country character varying(50),
-                            city character varying(50),
-                postal_code character varying(50)
+                              country character varying(50),
+                              city character varying(50),
+                              postal_code character varying(50),
+                              avatar_updated_at timestamp
+);
+
+---
+--- User Avatar table, the table holding users avatars
+---
+
+CREATE TABLE public.user_avatar (
+                             user_id      uuid PRIMARY KEY REFERENCES public.users (id) ON DELETE CASCADE,
+                             content_type varchar(30) NOT NULL,
+                             data         bytea       NOT NULL
 );
 
 

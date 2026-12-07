@@ -16,35 +16,22 @@
       "type": "link",
       "icon": "inventory"
     },
-    { "route": "inventory", "name": "inventory", "type": "link", "icon": "swap_vert" },
-    { "route": "stock", "name": "stock", "type": "link", "icon": "inventory" },
-    { "route": "discounts", "name": "discounts", "type": "link", "icon": "local_offer" },
-    { "route": "slots", "name": "slots", "type": "link", "icon": "schedule" },
-    { "route": "stock-reservations", "name": "stockReservations", "type": "link", "icon": "bookmark" },
-    { "route": "orders", "name": "orders", "type": "link", "icon": "receipt_long" },
-    { "route": "payments", "name": "payments", "type": "link", "icon": "payments" },
+
     {
       "route": "/",
-      "name": "sessions",
+      "name": "inventory",
       "type": "sub",
-      "icon": "question_answer",
+      "icon": "inventory",
       "children": [
-        {
-          "route": "403",
-          "name": "403",
-          "type": "link"
-        },
-        {
-          "route": "404",
-          "name": "404",
-          "type": "link"
-        },
-        {
-          "route": "500",
-          "name": "500",
-          "type": "link"
-        }
+        { "route": "inventory", "name": "stock-movements", "type": "link" },
+        { "route": "stock", "name": "stock", "type": "link" },
+        { "route": "stock-reservations", "name": "stock-reservations", "type": "link" }
       ]
-    }
+    },
+    { "route": "discounts", "name": "discounts", "type": "link", "icon": "local_offer" },
+    { "route": "slots", "name": "slots", "type": "link", "icon": "schedule" },
+    { "route": "orders", "name": "orders", "type": "link", "icon": "receipt_long" },
+    { "route": "payments", "name": "payments", "type": "link", "icon": "payments" }
+
   ]
 }

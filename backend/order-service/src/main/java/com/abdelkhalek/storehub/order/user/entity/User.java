@@ -9,6 +9,7 @@ import org.springframework.data.relational.core.mapping.Column;
 import org.springframework.data.relational.core.mapping.Table;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.UUID;
 
 @Table("users")
@@ -49,5 +50,8 @@ public class User {
     private String city;
 
     private String postalCode;
+
+    @Column("avatar_updated_at")
+    private LocalDateTime avatarUpdatedAt;  // null means no avatar
 
     }

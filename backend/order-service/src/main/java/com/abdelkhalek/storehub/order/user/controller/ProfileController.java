@@ -30,7 +30,7 @@ public class ProfileController {
 
     private static final int MAX_AVATAR_BYTES = 1_000_000;
     private static final Tika TIKA = new Tika();
-    private static final Set<String> ALLOWED_TYPES = Set.of("image/jpeg", "image/png", "image/webp");
+    public static final Set<String> ALLOWED_TYPES = Set.of("image/jpeg", "image/png", "image/webp");
 
     private final ProfileService profileService;
 

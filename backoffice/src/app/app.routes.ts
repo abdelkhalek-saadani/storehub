@@ -64,6 +64,10 @@ export const routes: Routes = [
         loadComponent: () => import('./routes/my-profile/profile-page').then((m) => m.ProfilePage),
         data: { title: 'My profile' },
       },
+      {
+        path: 'store',
+        loadComponent: () => import('./routes/store/edit-page').then((m) => m.StoreEditPage),
+      },
     ],
   },
   {

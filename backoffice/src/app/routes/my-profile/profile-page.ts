@@ -146,32 +146,38 @@ const notFuture: ValidatorFn = (control) =>
     :host {
       display: block;
     }
+
     h1 {
       margin: 0 0 16px;
     }
+
     .layout {
       display: grid;
       grid-template-columns: 240px 1fr;
       gap: 32px;
       align-items: start;
     }
+
     @media (max-width: 720px) {
       .layout {
         grid-template-columns: 1fr;
       }
     }
+
     .photo {
       display: flex;
       flex-direction: column;
       align-items: center;
       gap: 12px;
     }
+
     .avatar {
       width: 160px;
       height: 160px;
       border-radius: 50%;
       object-fit: cover;
     }
+
     .initials {
       display: flex;
       align-items: center;
@@ -180,40 +186,48 @@ const notFuture: ValidatorFn = (control) =>
       font-weight: 600;
       background: color-mix(in srgb, currentColor 12%, transparent);
     }
+
     .photo-actions {
       display: flex;
       flex-wrap: wrap;
       justify-content: center;
       gap: 8px;
     }
+
     .photo mat-progress-bar {
       width: 160px;
     }
+
     .hint {
       margin: 0;
       font-size: 13px;
       text-align: center;
       opacity: 0.7;
     }
+
     .grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
       column-gap: 16px;
       row-gap: 8px;
     }
+
     @media (max-width: 720px) {
       .grid {
         grid-template-columns: 1fr;
       }
     }
+
     .full {
       grid-column: 1 / -1;
     }
+
     .actions {
       display: flex;
       justify-content: flex-end;
       gap: 8px;
     }
+
     .error {
       color: #d32f2f;
     }
@@ -340,7 +354,7 @@ export class ProfilePage {
 
     let jpeg: Blob;
     try {
-      jpeg = await this.toSquareJpeg(file);
+      jpeg = await toSquareJpeg(file, AVATAR_SIZE);
     } catch {
       this.snackBar.open('Could not read that image', 'OK', { duration: 3000 });
       return;
@@ -393,30 +407,30 @@ export class ProfilePage {
       dateOfBirth: p.dateOfBirth ?? '',
     });
   }
+}
 
-  // Center-crop to a square, shrink to AVATAR_SIZE, encode as JPEG (a few tens of KB)
-  private async toSquareJpeg(file: File): Promise<Blob> {
-    const bitmap = await createImageBitmap(file);
-    const side = Math.min(bitmap.width, bitmap.height);
-    const sx = (bitmap.width - side) / 2;
-    const sy = (bitmap.height - side) / 2;
+// Center-crop to a square, shrink to AVATAR_SIZE, encode as JPEG (a few tens of KB)
+export async function toSquareJpeg(file: File, size: number): Promise<Blob> {
+  const bitmap = await createImageBitmap(file);
+  const side = Math.min(bitmap.width, bitmap.height);
+  const sx = (bitmap.width - side) / 2;
+  const sy = (bitmap.height - side) / 2;
 
-    const canvas = document.createElement('canvas');
-    canvas.width = AVATAR_SIZE;
-    canvas.height = AVATAR_SIZE;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) throw new Error('Canvas is not available');
-    ctx.fillStyle = '#ffffff'; // transparent PNGs would otherwise turn black in a JPEG
-    ctx.fillRect(0, 0, AVATAR_SIZE, AVATAR_SIZE);
-    ctx.drawImage(bitmap, sx, sy, side, side, 0, 0, AVATAR_SIZE, AVATAR_SIZE);
-    bitmap.close();
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) throw new Error('Canvas is not available');
+  ctx.fillStyle = '#ffffff'; // transparent PNGs would otherwise turn black in a JPEG
+  ctx.fillRect(0, 0, size, size);
+  ctx.drawImage(bitmap, sx, sy, side, side, 0, 0, size, size);
+  bitmap.close();
 
-    return new Promise((resolve, reject) =>
-      canvas.toBlob(
-        (blob) => (blob ? resolve(blob) : reject(new Error('Could not encode the image'))),
-        'image/jpeg',
-        0.85,
-      ),
-    );
-  }
+  return new Promise((resolve, reject) =>
+    canvas.toBlob(
+      (blob) => (blob ? resolve(blob) : reject(new Error('Could not encode the image'))),
+      'image/jpeg',
+      0.85,
+    ),
+  );
 }

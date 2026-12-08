@@ -40,22 +40,23 @@ public class SecurityConfig {
         return http
                 .csrf(ServerHttpSecurity.CsrfSpec::disable) // stateless JWT API, no cookies
                 .authorizeExchange(exchange -> exchange
-                        .pathMatchers("/swagger-ui/**","/v3/api-docs/**").permitAll()
+                        .pathMatchers("/swagger-ui/**", "/v3/api-docs/**").permitAll()
                         .pathMatchers("/actuator/**").permitAll()
-                        .pathMatchers("/api/stores/by-slug/**").permitAll()
-                        .pathMatchers(HttpMethod.GET,"/api/stores/**").permitAll()
+                        .pathMatchers(HttpMethod.GET, "/api/stores/by-slug/**").permitAll()
+                        .pathMatchers(HttpMethod.GET, "/api/stores/**").permitAll()
                         .pathMatchers("/api/orders/*/track").permitAll()
-                        .pathMatchers(HttpMethod.POST,"/api/orders/*/void").permitAll()
+                        .pathMatchers(HttpMethod.POST, "/api/orders/*/void").permitAll()
                         .pathMatchers("/api/auth/**").permitAll()
                         .pathMatchers("/api/cart/quote/**").permitAll()
                         .pathMatchers("/internal/**").hasRole("SERVICE") // service-to-service
                         // Guest checkout
-                        .pathMatchers(HttpMethod.POST,"/api/orders").permitAll()
-                        .pathMatchers(HttpMethod.POST,"/api/orders/guest").permitAll()
+                        .pathMatchers(HttpMethod.POST, "/api/orders").permitAll()
+                        .pathMatchers(HttpMethod.POST, "/api/orders/guest").permitAll()
                         .pathMatchers("/api/orders/**").hasRole("CUSTOMER")
                         .pathMatchers("/api/cart/**").permitAll()
                         .pathMatchers("/api/stores/*/employees/**").hasRole(MembershipRole.STORE_OWNER.name())
                         .pathMatchers("/api/admin/**").hasRole(MembershipRole.STORE_OWNER.name())
+                        .pathMatchers("/api/stores/me", "/api/stores/me/**").hasRole("STORE_OWNER")
                         .anyExchange().authenticated()
                 )
                 .oauth2ResourceServer(oauth2 -> oauth2

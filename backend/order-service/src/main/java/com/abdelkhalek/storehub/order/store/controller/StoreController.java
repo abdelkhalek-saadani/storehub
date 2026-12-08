@@ -75,7 +75,7 @@ public class StoreController {
     public Mono<ResponseEntity<StoreDto>> findBySlug(@PathVariable String slug) {
         return storeRepository.findBySlug(slug)
                 .doOnNext(s -> log.debug("found store {}", s))
-                .map(s -> ResponseEntity.ok(new StoreDto(s.getId(), s.getSlug(), s.getName())))
+                .map(s -> ResponseEntity.ok(StoreDto.from(s)))
                 .switchIfEmpty(Mono.just(ResponseEntity.notFound().build()));
     }
 

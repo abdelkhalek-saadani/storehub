@@ -17,8 +17,12 @@ import { AuthService, SettingsService } from '@core';
 
     <mat-menu #menu="matMenu">
       <button routerLink="/profile/settings" mat-menu-item>
+        <mat-icon>account_circle</mat-icon>
+        <span>{{ 'profile' | translate }}</span>
+      </button>
+      <button routerLink="/store" mat-menu-item>
         <mat-icon>edit</mat-icon>
-        <span>{{ 'edit_profile' | translate }}</span>
+        <span>{{ 'edit_store' | translate }}</span>
       </button>
       <!--<button mat-menu-item (click)="restore()">
         <mat-icon>restore</mat-icon>

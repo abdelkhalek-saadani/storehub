@@ -165,7 +165,8 @@ CREATE TABLE public.stores (
                                description text,
                                created_at timestamp without time zone DEFAULT now(),
                                address character varying(250),
-                               slug character varying
+                               slug character varying,
+                               avatar_updated_at timestamp
 );
 
 
@@ -201,6 +202,15 @@ CREATE TABLE public.user_avatar (
                              data         bytea       NOT NULL
 );
 
+
+--
+-- Store Avatar table
+--
+CREATE TABLE public.store_avatar (
+                               store_id UUID PRIMARY KEY REFERENCES public.stores (id) ON DELETE CASCADE,
+                               content_type varchar(30) NOT NULL,
+                               data         bytea       NOT NULL
+);
 
 --
 -- Name: address address_pkey; Type: CONSTRAINT; Schema: public; Owner: -

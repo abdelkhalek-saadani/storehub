@@ -29,4 +29,7 @@ public class Store {
     @Column("created_at")
     private Instant createdAt;
 
+    @Column("avatar_updated_at")
+    private Instant avatarUpdatedAt;
+
     }

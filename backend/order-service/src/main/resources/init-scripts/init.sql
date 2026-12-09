@@ -171,6 +171,14 @@ CREATE TABLE public.stores (
 
 
 --
+-- Name: stores stores_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.stores
+    ADD CONSTRAINT stores_pkey PRIMARY KEY (id);
+
+
+--
 -- Name: users; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -191,6 +199,15 @@ CREATE TABLE public.users (
                               postal_code character varying(50),
                               avatar_updated_at timestamp
 );
+
+
+--
+-- Name: users users_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.users
+    ADD CONSTRAINT users_pkey PRIMARY KEY (id);
+
 
 ---
 --- User Avatar table, the table holding users avatars
@@ -284,13 +301,6 @@ ALTER TABLE ONLY public.store_memberships
     ADD CONSTRAINT store_memberships_user_id_store_id_role_key UNIQUE (user_id, store_id, role);
 
 
---
--- Name: stores stores_pkey; Type: CONSTRAINT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.stores
-    ADD CONSTRAINT stores_pkey PRIMARY KEY (id);
-
 
 --
 -- Name: users users_email_key; Type: CONSTRAINT; Schema: public; Owner: -
@@ -306,14 +316,6 @@ ALTER TABLE ONLY public.users
 
 ALTER TABLE ONLY public.users
     ADD CONSTRAINT users_keycloak_id_key UNIQUE (keycloak_id);
-
-
---
--- Name: users users_pkey; Type: CONSTRAINT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.users
-    ADD CONSTRAINT users_pkey PRIMARY KEY (id);
 
 
 --

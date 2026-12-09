@@ -256,6 +256,11 @@ public class PaymentService {
             log.warn("Payment Status Moving from {} to {}, Expected to be moving from " +
                     "{}_PENDING to {}", oldStatus, newStatus, newStatus, newStatus);
         }
+        if (newStatus.equals(PaymentStatus.AUTHORIZED)
+            && (oldStatus.equals(PaymentStatus.CAPTURE_PENDING) || oldStatus.equals(PaymentStatus.CAPTURED))){
+            log.warn("Cannot update payment status to authorize when its status is CAPTURED or CAPTURE_PENDING");
+            return paymentEntity;
+        }
 
         paymentEntity.setStatus(newStatus);
         paymentEntity.setUpdatedAt(LocalDateTime.now());

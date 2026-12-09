@@ -1,4 +1,4 @@
-import { Component, computed, inject, input, signal } from '@angular/core';
+import { Component, computed, inject, input, OnInit, signal } from '@angular/core';
 import { MatIcon } from '@angular/material/icon';
 import { BreakpointObserver } from '@angular/cdk/layout';
 import { Breakpoints } from '@core/constants/breakpoints';
@@ -14,7 +14,7 @@ import { DatePipe, NgClass } from '@angular/common';
       <div class="flex items-center justify-between">
         <div class="flex flex-col gap-1">
           <span class="text-lg md:text-[22px] font-semibold text-black-900" data-cy="order-status">
-            {{ status().label }}
+            {{ status().code == 'PAYMENT_CAPTURED' ? 'Shipped' : status().label }}
           </span>
           @if (
             !isOrderFailed() && status().code !== 'DELIVERED' && status().code !== 'VOID_REQUESTED'
@@ -30,7 +30,7 @@ import { DatePipe, NgClass } from '@angular/common';
           "
           class="py-1 px-2 md:py-2 md:px-3 flex align-center justify-center font-medium text-sm border border-primary rounded-3xl"
         >
-          {{ status().label }}
+          {{ status().code == 'PAYMENT_CAPTURED' ? 'Shipped' : status().label }}
         </div>
       </div>
       <div class="flex flex-col items-center">
@@ -48,7 +48,9 @@ import { DatePipe, NgClass } from '@angular/common';
             </div>
           </div>
         </div>
-        <span class="text-base md:text-xl font-semibold pb-1">{{ status().label }}</span>
+        <span class="text-base md:text-xl font-semibold pb-1">{{
+          status().code == 'PAYMENT_CAPTURED' ? 'Shipped' : status().label
+        }}</span>
         <span class="text-sm font-normal text-[#807681] pb-6">
           {{ createdAt() | date: 'MMM d, y, h:mm a' }}</span
         >
@@ -119,7 +121,7 @@ import { DatePipe, NgClass } from '@angular/common';
   `,
   styles: ``,
 })
-export class OrderTracking {
+export class OrderTracking implements OnInit {
   isMdDevice = signal(false);
   status = input.required<OrderStatusDto>();
   createdAt = input.required<Date>();
@@ -146,7 +148,7 @@ export class OrderTracking {
 
   isSecondStepChecked = computed(() => {
     const s = this.status();
-    return !s || s.code == 'SHIPPED' || this.isThirdStepChecked();
+    return !s || s.code == 'SHIPPED' || s.code == 'PAYMENT_CAPTURED' || this.isThirdStepChecked();
   });
 
   isThirdStepChecked = computed(() => {
@@ -159,5 +161,9 @@ export class OrderTracking {
       .observe(Breakpoints.md)
       .pipe(takeUntilDestroyed())
       .subscribe((result) => this.isMdDevice.set(result.matches));
+  }
+
+  ngOnInit(): void {
+    console.log(this.status());
   }
 }

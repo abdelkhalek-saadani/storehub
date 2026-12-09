@@ -9,7 +9,7 @@ public enum AdminOrderAction {
     public static List<AdminOrderAction> availableFor(OrderStatus status) {
         if (status == null) return List.of();
         return switch (status) {
-            case PAYMENT_AUTHORIZED -> List.of(CANCEL);
+            case PAYMENT_AUTHORIZED -> List.of(CANCEL,SHIP);
             case PAYMENT_CAPTURED -> List.of(SHIP);
             case SHIPPED -> List.of(DELIVER);
             default -> List.of();

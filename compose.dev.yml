@@ -13,8 +13,28 @@ services:
       CATALOG_URL: http://localhost:8100
     ports:
       - ${FRONTEND_PORT:-4200}:4200
-    command: ["npm", "start", "--", "--host=0.0.0.0", "--configuration=quickstart"]
+    command: ["npm", "start", "--", "--host=0.0.0.0"]
 
+  backoffice:
+    build:
+      context: ./backoffice
+      dockerfile: ../frontend/Dockerfile.dev # Using the same image as the frontend
+      args:
+        APP_PORT: 4300
+    image: backoffice-image:dev
+    environment:
+      KC_URL: ${KC_URL:-http://auth-server:8088}
+      ORDER_URL: ${ORDER_URL:-http://localhost:8090}
+      CATALOG_URL: ${CATALOG_URL:-http://localhost:8100}
+      PAYMENT_URL: ${PAYMENT_URL:-http://localhost:8200}
+    ports:
+      - ${BACKOFFICE_PORT:-4300}:4300
+    command: [ "npm", "start", "--", "--host=0.0.0.0", "--port", "4300" ]
+    depends_on:
+      - order
+      - catalog
+      - auth-server
+      - payment
 
   auth-server:
     image: quay.io/keycloak/keycloak:26.1.1

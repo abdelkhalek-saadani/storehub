@@ -5,11 +5,14 @@ const keycloakUrl = KC_URL;
 const CATALOG_URL = process.env.CATALOG_URL || 'http://localhost:8100';
 const catalogUrl = CATALOG_URL;
 
+console.log('The order url is: ', orderUrl);
+
 console.log('Seed demo data');
 
 const ownerEmail = 'abdelkhalek@gmail.com';
 const password = 'Passw0rd!';
 
+// Keep a minimum of two stores for e2e tests
 const storeNames = [
     'Urban Pantry',
     'Tunisian Store',

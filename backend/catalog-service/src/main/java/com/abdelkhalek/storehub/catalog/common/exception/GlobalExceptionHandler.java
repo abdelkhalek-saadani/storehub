@@ -2,6 +2,7 @@ package com.abdelkhalek.storehub.catalog.common.exception;
 
 import com.abdelkhalek.storehub.catalog.inventory.exception.InsufficientStockException;
 import com.abdelkhalek.storehub.catalog.pricing.exception.StockNotFoundException;
+import com.abdelkhalek.storehub.catalog.slot.exception.ScheduleOverlapException;
 import com.abdelkhalek.storehub.catalog.store.exception.StoreNotFoundException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.web.context.MissingWebServerFactoryBeanException;
@@ -26,6 +27,14 @@ public class GlobalExceptionHandler {
         log.debug(ex.getMessage());
         return ResponseEntity
                 .badRequest()
+                .body(Map.of("message",ex.getMessage()));
+    }
+
+    @ExceptionHandler(ScheduleOverlapException.class)
+    public ResponseEntity<?> handleScheduleOverlap(ScheduleOverlapException ex) {
+        log.debug(ex.getMessage());
+        return ResponseEntity
+                .status(HttpStatus.CONFLICT)
                 .body(Map.of("message",ex.getMessage()));
     }
 

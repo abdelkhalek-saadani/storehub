@@ -8,19 +8,41 @@ services:
     build:
       context: ./frontend
       dockerfile: Dockerfile.quickstart
+      args:
+        APP_PORT: 4200
     image: frontend-image:quickstart
     environment:
-      KC_PORT: ${KC_PORT:-8088}
-      KC_HOSTNAME: ${KC_HOSTNAME:-auth-server}
-      ORDER_PORT: ${ORDER_PORT:-8090}
-      CATALOG_PORT: ${CATALOG_PORT:-8100}
+      KC_URL: ${KC_URL:-http://auth-server:8088}
+      ORDER_URL: ${ORDER_URL:-http://localhost:8090}
+      CATALOG_URL: ${CATALOG_URL:-http://localhost:8100}
     ports:
       - ${FRONTEND_PORT:-4200}:4200
-    command: ["npm", "start", "--", "--host=0.0.0.0", "--configuration=quickstart"]
+    command: ["npm", "start", "--", "--host=0.0.0.0"]
     depends_on:
       - order
       - catalog
       - auth-server
+
+  backoffice:
+    build:
+      context: ./backoffice
+      dockerfile: ../frontend/Dockerfile.quickstart # Using the same image as the frontend
+      args:
+        APP_PORT: 4300
+    image: backoffice-image:quickstart
+    environment:
+      KC_URL: ${KC_URL:-http://auth-server:8088}
+      ORDER_URL: ${ORDER_URL:-http://localhost:8090}
+      CATALOG_URL: ${CATALOG_URL:-http://localhost:8100}
+      PAYMENT_URL: ${PAYMENT_URL:-http://localhost:8200}
+    ports:
+      - ${BACKOFFICE_PORT:-4300}:4300
+    command: [ "npm", "start", "--", "--host=0.0.0.0", "--port", "4300" ]
+    depends_on:
+      - order
+      - catalog
+      - auth-server
+      - payment
 
   auth-server:
     image: quay.io/keycloak/keycloak:26.1.1
@@ -153,7 +175,7 @@ services:
       SPRING_RABBITMQ_HOST: rabbitmq
       CATALOG_BASE_URL: http://catalog:8080
       PAYMENT_BASE_URL: http://payment:8080
-      KC_BASE_URL: http://${KC_HOSTNAME:-auth-server}:${KC_PORT:-8088}
+      KC_BASE_URL: ${KC_URL:-http://auth-server:8088}
       SPRING_PROFILES_ACTIVE: health
       FRONTEND_URL: http://localhost:${FRONTEND_PORT:-4200}     # This is important for CORS
       ORDER_INTERNAL_SECRET: ${ORDER_INTERNAL_SECRET:-**********} # Order internal client secret for demo only, safe to expose, rotate freely, not production secrets

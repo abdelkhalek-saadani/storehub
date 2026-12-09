@@ -63,6 +63,8 @@ describe('End-to-end checkout flow', { testIsolation: false }, () => {
 
     const keycloakOrigin = Cypress.env('keycloakUrl');
 
+    cy.task('log', `Logging with ${newUser.email}:${newUser.password}`);
+
     cy.origin(keycloakOrigin, { args: { newUser } }, ({ newUser }) => {
       cy.get('#username').should('have.value', newUser.email);
       cy.get('#password').type(newUser.password);
@@ -74,7 +76,7 @@ describe('End-to-end checkout flow', { testIsolation: false }, () => {
 
   it('lists and picks a store', () => {
     cy.get('[data-cy=choose-store-btn]').click();
-    cy.get('[data-cy^="store-card"]').should('have.length', 2);
+    cy.get('[data-cy^="store-card"]').should('have.length.at.least', 2);
     cy.get(`[data-cy=store-card-${STORE_ONE_SLUG}]`).click();
     cy.location('pathname').should('eq', `/store/${STORE_ONE_SLUG}/products-explorer`);
   });
@@ -101,7 +103,8 @@ describe('End-to-end checkout flow', { testIsolation: false }, () => {
     cy.get('[data-cy^=slot-]').should('have.length.greaterThan', 0);
     cy.get('[data-cy=slot-0]').click();
 
-    cy.intercept('POST', '**/api/orders', (req) => {
+    // The option times is set to 1 so any later POSTs to this route are passed through untouched, instead of re-running our res.body mutation and overwriting paymentOrderId
+    cy.intercept({ method: 'POST', url: '**/api/orders', times: 1 }, (req) => {
       req.continue((res) => {
         const approvalUrl = res.body.paymentApprovalUrl;
         expect(
@@ -117,8 +120,9 @@ describe('End-to-end checkout flow', { testIsolation: false }, () => {
     }).as('placeOrder');
 
     cy.get('[data-cy=checkout-btn]').click();
-    cy.wait('@placeOrder');
-    cy.intercept('POST', '**/api/orders').as('placeOrder'); // Overrides the previous handler so any later POSTs to this route are passed through untouched, instead of re-running our res.body mutation and overwriting paymentOrderId
+    cy.wait('@placeOrder').then(() => {
+      cy.task('log', `paymentOrderId ${paymentOrderId}`);
+    });
 
     cy.location('pathname').should('eq', `/store/${STORE_ONE_SLUG}/track-order`);
     cy.location('search').should((search) => {
@@ -137,8 +141,12 @@ describe('End-to-end checkout flow', { testIsolation: false }, () => {
       matchCase: false,
     });
 
-    cy.wrap(null).then(() => sendPaypalWebhook('PAYMENT.CAPTURE.COMPLETED', paymentOrderId));
+    cy.wrap(null).then(() => sendPaypalWebhook('PAYMENT.AUTHORIZATION.CREATED', paymentOrderId));
     cy.get('[data-cy=order-status]', { timeout: 10000 }).contains('paid', { matchCase: false });
+
+    // Simulating an order goes from authorized -> shipped -> captured, the tracking page should show shipped
+    cy.wrap(null).then(() => sendPaypalWebhook('PAYMENT.CAPTURE.COMPLETED', paymentOrderId));
+    cy.get('[data-cy=order-status]', { timeout: 10000 }).contains('shipped', { matchCase: false });
   });
 });
 

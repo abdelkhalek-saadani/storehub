@@ -8,6 +8,14 @@ export default defineConfig({
     specPattern: ['cypress/e2e/**/*.cy.ts', 'cypress/demo/**/*.cy.ts'],
     setupNodeEvents(on, config) {
       cypressGrepPlugin(config);
+
+      on('task', {
+        log(message) {
+          console.log(message);
+          return null;
+        },
+      });
+
       return config;
     },
 

@@ -83,7 +83,10 @@ import { Toaster } from '@shared/service/toaster';
       @if (
         status()?.code !== 'PAYMENT_VOIDED' &&
         status()?.code !== 'PAYMENT_REFUNDED' &&
-        status()?.code !== 'CREATED'
+        status()?.code !== 'CREATED' &&
+        status()?.code !== 'PAYMENT_CAPTURED' &&
+        status()?.code !== 'DELIVERED' &&
+        status()?.code !== 'SHIPPED'
       ) {
         <div
           class=" md:mt-8 p-6 md:p-8 flex flex-col md:flex-row md:justify-between items-center gap-4 border-[#F8F7F8] rounded-2xl bg-white"

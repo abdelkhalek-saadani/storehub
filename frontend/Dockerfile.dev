@@ -5,6 +5,9 @@
 # Define the Node.js version to use (Alpine for a small footprint)
 ARG NODE_VERSION=22.13.1-alpine
 
+# Define the angular application port
+ARG APP_PORT=4200
+
 # Set the base image for development
 FROM node:${NODE_VERSION} AS dev
 
@@ -33,7 +36,7 @@ RUN --mount=type=cache,target=/root/.npm npm install
 COPY . .
 
 # Expose the port Angular uses for the dev server (default is 4200)
-EXPOSE 4200
+EXPOSE ${APP_PORT}
 
 COPY entrypoint.dev.sh /entrypoint.sh
 RUN chmod +x /entrypoint.sh

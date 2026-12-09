@@ -106,7 +106,7 @@ services:
       SPRING_CORS_ALLOWED_ORIGINS: "${FRONTEND_URL:-http://localhost:4200},${BACKOFFICE_URL:-http://localhost:4300}"
       CATALOG_BASE_URL: http://catalog:8080
       PAYMENT_BASE_URL: http://payment:8080
-      KC_BASE_URL: http://${KC_HOSTNAME:-auth-server}:${KC_PORT:-8088}
+      KC_BASE_URL: ${KC_URL:-http://auth-server:8088}
       SPRING_PROFILES_ACTIVE: e2e
       FRONTEND_URL: ${FRONTEND_URL:-http://localhost:8080}     # This important for CORS
     ports:

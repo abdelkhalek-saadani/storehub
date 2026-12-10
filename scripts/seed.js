@@ -9,7 +9,7 @@ console.log('The order url is: ', orderUrl);
 
 console.log('Seed demo data');
 
-const ownerEmail = 'abdelkhalek@gmail.com';
+const ownerEmail = 'abdelkhaleksaadani@gmail.com';
 const password = 'Passw0rd!';
 
 // Keep a minimum of two stores for e2e tests

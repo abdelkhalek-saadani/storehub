@@ -99,38 +99,20 @@ docker compose --profile test run --rm --build angular-test
 
 For end-to-end tests, see the root [Testing](../README.md/#testing) section.
 
-## Development Against the Quickstart Stack
+## Development Against the Dev Stack (`compose.dev.yml`)
 
-To develop the frontend locally with `ng serve` while backed by the full quickstart stack (order-service, catalog-service,
+To develop the frontend locally with `ng serve` while backed by the full dev stack (order-service, catalog-service,
 and payment-service with dummy data):
 
 ```shell
-cd ..
-export FRONTEND_URL=http://localhost:4200               # allowed origins by order service and catalog service
-make quickstart                                         # spin up the compose project and execute the seed script
-docker compose -f compose.quickstart.yml stop frontend  # remove the frontend service from the stack because it is not needed(optional)
-cd frontend 
-ng serve --configuration quickstart                     # run angular with hot reload                  
+cd ..                                             # change directory to project root
+docker compose -f compose.dev.yml up -d           # spin up the compose application
+docker compose -f compose.dev.yml stop frontend   # stop the frontend service
+node scripts/seed.js                              # run seed script
+cd frontend
+ng serve                                          # run angular with hot reload
+
 ```  
 
-For more details about the quickstart setup see [Quickstart Section](../README.md/#quick-start)
+This runs the frontend on port 4200 with hot reload, storefront on port 4300, both backed by order-service, catalog-service, payment-service and auth server.
 
-This runs the frontend on port 4200 with hot reload, backed by order-service, catalog-service, payment-service and auth server.
-`FRONTEND_URL` is required for CORS on order-service and catalog-service. The `quickstart` configuration points the
-frontend at the correct service ports for the quickstart setup.  
-
-Note: make sure to set `FRONTEND_URL`, or the order and catalog services will reject frontend requests due to CORS.
-
-## Development Against the Development Stack
-To run this project with in `comopose.dev.yml` environment, export these variables:
-```shell
-export \
-  KC_URL="http://auth-server:8088" \
-  ORDER_URL="http://localhost:8090" \
-  CATALOG_URL="http://localhost:8100" \
-  ;
-```
-Then run
-```shell
-ng serve
-```

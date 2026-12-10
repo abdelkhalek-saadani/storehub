@@ -12,26 +12,31 @@ This diagram presents an overview of the different system component and how they
 flowchart TB
     MQ@{ shape: h-cyl, label: "RabbitMQ"}
 
-FE["Angular Frontend"] -->|" REST "|CAT["catalog-service"]
+FE["Storefront/ Backoffice"] -->|" REST "|CAT["catalog-service"]
 FE -->|REST| ORD["order-service"]
 FE -->|Request JWT for users|KC["Keycloak"]
 
+
 ORD -->|REST|PAY["payment-service"]
-ORD <-->|REST| CAT
-ORD -->|Request JWT for svc -to - svc + validate|KC
+ORD <-->|REST|CAT
+ORD -->|Request JWT for svc - to - svc + validate|KC
 ORD <-.-> MQ
 
 
 MQ -.-> CAT
 CAT -->|Request JWT for svc - to - svc + validate|KC
 
-PAY -->|REST| PP[["PayPal"]]
+PAY -->|REST|PP[["PayPal"]]
 PAY -.-> MQ
 PP -->|Webhook|PAY
 
 ```
 
+> > Storefront and Backoffice are two separate angular applications.
+
 ## Features
+
+**Customer features**:
 
 - Create a customer account
 - Create an owner account
@@ -50,23 +55,24 @@ PP -->|Webhook|PAY
 - Pay online with PayPal
 - Specify a delivery slot for an order
 
-## Backend Capabilities
+**Store owner operations:**
 
-Store owner operations:
-
-- Create products with initial stock
-- Update product stock
-- Create product categories
-- Create sale events
-- Create and update slot configurations, with materialized slots generated automatically
+- Manage product catalog
+- Manage inventory and track stock movements
+- Track stock reservations
+- Manage product categories
+- Manage slot configurations, with materialized slots generated automatically
+- Track slot reservations
 - Override specific generated slots (e.g. edit capacity)
-- Refund a captured payment
-- Capture an authorized payment
-- Authorize an approved payment
+- Manage payments (refund/ capture/ cancel)
+- Manage orders (track, filter, mark shipped/ delivered)
+- Manage discounts
+- All list views have filters and search
 
 ## Architecture
 
-The system is composed of three independently deployable Spring Boot services, authorization service plus an Angular frontend, coordinating
+The system is composed of three independently deployable Spring Boot services, authorization service plus two Angular
+applications: Storefront and Backoffice, coordinating
 through a mix of synchronous REST and asynchronous messaging.
 
 ### Detailed Diagram
@@ -74,7 +80,7 @@ through a mix of synchronous REST and asynchronous messaging.
 ```mermaid
 flowchart LR
     subgraph Client
-        FE["Angular Frontend<br/>(Storefront, Material+Tailwind)"]
+        FE["Storefront/ Backoffice<br/>(Angular, Material+Tailwind, <br/>ng-matero for backoffice)"]
     end
 
     KC["Keycloak<br/>(Auth Server / JWT issuer)"]
@@ -91,9 +97,10 @@ PP[["PayPal"]]
 FE -- " get token " --> KC
 FE -- " REST (JWT) " --> CAT
 FE -- "REST (JWT) " --> ORD
+FE -- " REST (JWT), <br/>execlusively for backoffice (store owners) " --> PAY
 FE -- " SSE (order status) " --> ORD
 
-ORD -- "sync REST: reserve resources " --> CAT
+ORD -- " sync REST: reserve resources " --> CAT
 
 ORD -. " async: release resources, store created, user created " .-> MQ
 
@@ -113,7 +120,7 @@ CAT -- " JWKS validation + service token " --> KC
 CAT -- " sync REST: store reconcilliation job " --> ORD
 
 ORD -- " JWKS validation + service token " --> KC
-PAY -- " JWKS validation" --> KC
+PAY -- " JWKS validation " --> KC
 
 ```
 
@@ -154,9 +161,25 @@ events emitted by order for each new store or user creation, this way catalog is
 net , catalog has a reconciliation
 job for stores, a scheduled job runs each day and grabs a list of store from order and compares state
 
+**ng-matero template for backoffice**
+ng-matero templates helps with creating admin panels on top of material without wiring up the shell, layout and common
+app plumbing from scratch. It is a natural choice since the storefront uses material. Integrating keycloak auth with it
+led to implementing the auth from scratch, omitting the built-in auth that came with the template.
+
+**Separate Angular app for storefront and backoffice**
+The admin backoffice is built as a separate Angular application rather than integrated into the existing
+customer-facing app. Reasons:
+- Different bundle-size needs, the customer storefront must ship lean for SEO/mobile; the admin panel doesn't
+- Different deploy cadences and risk, a bad admin deploy shouldn't be able to affect checkout
+- Cleaner routing/guards, no risk of admin routes leaking into the public bundle
+- Independent restarts, an admin-only change won't require restarting the customer app
+The trade-off accepted: running two apps adds some operational overhead (two builds, two deploy targets) compared to
+a single shared app, but this is judged worth it given how little logic is actually shared between admin and
+customer flows, and the reasons listed above.
+
 ## Tech Stack
 
-The project is built with Spring Boot for the backend and Angular for the frontend, with Postgres as the DBMS,
+The project is built with Spring Boot for the backend and Angular for the storefront and backoffice, with Postgres as the DBMS,
 RabbitMQ as the event broker, WireMock for server mocking, and Keycloak for authentication.
 
 - `order-service`: Spring Boot, WebFlux, R2DBC (
@@ -167,9 +190,10 @@ RabbitMQ as the event broker, WireMock for server mocking, and Keycloak for auth
 - Message broker: RabbitMQ
 - Mock server for local development and end-to-end testing: WireMock
 - Database management system: Postgres
-- Frontend: Angular with Angular Material, Tailwind CSS, and SignalStore as the state management solution
+- Storefront: Angular with Angular Material, Tailwind CSS, and SignalStore as the state management solution
+- Backoffice: Angular with `ng-matero`, Tailwind CSS.
 - Authentication: self-hosted Keycloak as the IAM server
-- Containerization: Docker and Docker Compose to manage the system's components in one place
+- Containerization: Docker and Docker Compose to manage the system's components in one place and spin up the system in different environments easily.
 - Testing: Mockito, WireMock, MockMvc/WebTestClient and StepVerifier for reactive code.
 
 ## Getting Started
@@ -189,16 +213,17 @@ Default ports are below. If any conflict with services already running on your m
 cp .env.example .env
 ```
 
-| Service                            | Default Port | Env Var        |
-|------------------------------------|--------------|----------------|
-| Frontend                           | 4200         | FRONTEND_PORT  |
-| Order Service                      | 8090         | ORDER_PORT     |
-| Payment Service                    | 8200         | PAYMENT_PORT   |
-| Catalog Service                    | 8100         | CATALOG_PORT   |
-| Keycloak                           | 8088         | KC_PORT        |
-| Rabbit MQ Client Messaging         | 5672         | MQ_PORT_CLIENT |
-| Rabbit MQ Management Web Interface | 15627        | MQ_PORT_WEB    |
-| Keycloak Management Interface      | 9000         | KC_HEALTH_PORT |
+| Service                            | Default Port | Env Var         |
+|------------------------------------|--------------|-----------------|
+| Storefront                         | 4200         | FRONTEND_PORT   |
+| Backoffice                         | 4300         | BACKOFFICE_PORT |
+| Order Service                      | 8090         | ORDER_PORT      |
+| Payment Service                    | 8200         | PAYMENT_PORT    |
+| Catalog Service                    | 8100         | CATALOG_PORT    |
+| Keycloak                           | 8088         | KC_PORT         |
+| Rabbit MQ Client Messaging         | 5672         | MQ_PORT_CLIENT  |
+| Rabbit MQ Management Web Interface | 15627        | MQ_PORT_WEB     |
+| Keycloak Management Interface      | 9000         | KC_HEALTH_PORT  |
 
 ### Quick Start
 
@@ -208,7 +233,8 @@ Get the platform running with a demo PayPal sandbox, no PayPal account needed.
 make quickstart
 ```
 
-Then visit `http://localhost:4200`.
+Then visit `http://localhost:4200` for the Storefront (choose `Urban Pantry` store, it's the store seeded with products).
+and visit `http://localhost:4300` for the Backoffice.
 
 > **Note:** This uses a shared demo PayPal sandbox app. You can walk through the full checkout flow( including PayPal
 > login and approval) but **order authorization won't complete**, since it depends on a webhook reaching this app, which
@@ -218,6 +244,9 @@ Then visit `http://localhost:4200`.
 Demo user to use for PayPal checkout(safe to share since this is a demo account for testing):
 
 - `sb-zxprs52773167@personal.example.com`:`B+]cB>6p`
+
+You can create a store owner yourself or use the existent one (owner of `Urban Pantry`): 
+- `abdelkhaleksaadani@gmail.com`:`Passw0rd!` (check [seed script](scripts/seed.js))
 
 ---
 
@@ -246,7 +275,7 @@ Copy the generated `https://*.ngrok-free.app` URL.
 
 4. **Register the webhook**
    In your sandbox app settings, add a webhook pointing to:
-   `https://<your-ngrok-url>/api/payments/paypal/webhook`
+   `https://<your-ngrok-url-just-copied-in-previous-step>/api/payments/paypal/webhook`
    Subscribe to these events:
 
 - Checkout order approved
@@ -265,7 +294,7 @@ make quickstart
 
 Checkout will now complete end-to-end, including payment authorization.
 
-### Auth Configuration (Local/E2E/Quickstart)
+### Auth Configuration (Local/E2E/Quickstart/Dev)
 
 Keycloak must be reachable at the same hostname:port from both the browser and backend containers, or JWTs will fail
 issuer validation (401 "iss claim is not valid").
@@ -284,9 +313,9 @@ issuer validation (401 "iss claim is not valid").
 3. All backend services and the frontend must use `http://auth-server:8088/realms/storehub` as the Keycloak base URL,
    not `localhost`.
 
-### Developing Frontend Against QuickStart Stack
+### Developing Frontend Against Dev Stack
 
-see [Development Against QuickStart stack](./frontend/README.md#development-against-the-quickstart-stack)
+see [Development Against Development stack](./frontend/README.md#development-against-the-dev-stack-composedevyml)
 
 ## Project Structure
 
@@ -296,7 +325,8 @@ storehub/
 │   ├── catalog-service/
 │   ├── order-service/
 │   └── payment-service/
-├── frontend/
+├── frontend/                   # storefront
+├── backoffice/
 ├── keycloak/
 ├── wiremock/                    # mock server used for e2e
 ├── scripts/                     # currently contains the seed script for quickstart
@@ -317,7 +347,6 @@ Each service exposes its own OpenAPI/Swagger UI when running locally:
 | order-service   | `http://localhost:8090/swagger-ui/index.html` |
 | payment-service | `http://localhost:8200/swagger-ui/index.html` |
 
-
 ## Testing
 
 This section covers end-to-end testing. For each microservice's unit/integration tests, see its own docs:
@@ -329,22 +358,27 @@ This section covers end-to-end testing. For each microservice's unit/integration
 
 ### End-to-End Testing
 
+#### Quick run 
+from project root
+```shell
+make e2e
+```
+
 E2e testing is done with `cypress`.
 `compose.e2e.yml` spins up the infrastructure needed to run e2e tests.
-`order-service` currently requires manual schema setup for e2e — see the
+`order-service` currently requires manual schema setup for e2e. See the
 [order-service docs](backend/order-service/README.md#schema-setup-for-e2e) for details.
 
 The checkout flow e2e test assumes the pre-existence of two stores, two users, and products, which is why the seed
-script (`cypress/e2e/seed/seed.cy.ts`) must be run before the checkout flow test.
-The checkout flow tests are designed to run sequentially — they are not independent.
+script (`scripts/seed.js`) must be run before the checkout flow test.
+The checkout flow tests are designed to run sequentially, they are not independent.
 
 #### Seeding Test Data
 
-To seed the running `compose.e2e.yml` project with stores, users, and products, run (from the frontend directory):
+To seed the running `compose.e2e.yml` project with stores, users, and products, run (from the project root):
 
 ```shell
-cd frontend
-npx cypress run --config baseUrl=http://localhost:4200 --spec "cypress/e2e/seed/seed.cy.ts"
+node scripts/seed.js
 ```
 
 #### Running the Checkout Flow Test
@@ -369,9 +403,8 @@ script.
 To perform the end-to-end test, run:
 
 ```shell
-docker compose -f compose.e2e.yml -f frontend.override.yml down
-docker compose -f compose.e2e.yml -f frontend.override.yml up -d --build
-cd frontend/ && npx cypress run --spec "cypress/e2e/seed/seed.cy.ts"
+docker compose -f compose.e2e.yml up -d --build
+node scripts/seed.js
 npx cypress run --spec "cypress/e2e/checkout-flow/checkout-flow.cy.ts"
 ```
 
@@ -390,37 +423,14 @@ the payment token as a query param (`paymentOrderId`).
 
 ## Roadmap
 
-There is missing pieces that needs to be done before calling this project as completed, also there is things that are
-not necessary but will serve as good improvements.
-
-### Planned Features
-
-The main piece not yet built is the admin panel. Some of its backend logic already exists
-([Backend Capabilities](#backend-capabilities)), but no frontend has been built for it yet. Admin features will be
-tackled after the customer-facing features are complete.
-
-**Decision: separate Angular app, within an Nx workspace**
-
-The admin backoffice will be built as a separate Angular application rather than integrated into the existing
-customer-facing app, using an Nx workspace to manage both projects together. Reasons:
-
-- Different bundle-size needs, the customer storefront must ship lean for SEO/mobile; the admin panel doesn't
-- Different deploy cadences and risk, a bad admin deploy shouldn't be able to affect checkout
-- Cleaner routing/guards, no risk of admin routes leaking into the public bundle
-- Independent restarts, an admin-only change won't require restarting the customer app
-
-The trade-off accepted: running two apps adds some operational overhead (two builds, two deploy targets) compared to
-a single shared app, but this is judged worth it given how little logic is actually shared between admin and
-customer flows, and the reasons listed above.
-
 ### Improvements
 
 Nice-to-haves that aren't required for completion but would strengthen the project:
 
+- **Employee accounts**: allow a store owner to add employees: users with permission to manage products, update
+  stock, and view the order list, without full owner access.
 - **Caching between order-service and catalog-service**: avoid calling catalog-service on every cart update by
   caching product details in order-service. The cache would only be updated when a product becomes unavailable, with
   catalog-service signaling the change; a direct call to catalog-service would then only be needed at checkout.
   (Details to move to order-service docs.)
 - **Rate limiting per IP**
-- **Employee accounts**: allow a store owner to add employees: users with permission to manage products, update
-  stock, and view the order list, without full owner access.
